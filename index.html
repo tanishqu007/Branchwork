@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Branchwork</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -11,217 +11,336 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Layout: sidebar outline | main chat or map | branch panel (overlay on phones) */
 :root{
-  --bg:#f2f4f7; --surface:#ffffff; --surface2:#eaedf2; --ink:#161b24; --ink2:#566073; --line:#d9dee7;
-  --accent:#1f5fd1; --accent-ink:#ffffff; --accent-soft:#e3ecfb;
-  --mark:#fde9b0; --mark-line:#d99a00; --good:#177a4b; --warn:#b4540a;
-  --d0:#1f5fd1; --d1:#0f8a8a; --d2:#b4540a; --d3:#8a4fb3; --d4:#4a7d1c;
-  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-  --shadow:0 8px 28px rgba(20,28,45,.16);
+  --bg:#f6f7f9; --surface:#ffffff; --surface2:#eef1f5; --surface3:#e4e8ef;
+  --ink:#141821; --ink2:#5c6577; --ink3:#858f9f; --line:#e1e5ed; --line2:#cfd6e2;
+  --accent:#2563eb; --accent-hover:#1d4ed8; --accent-ink:#ffffff; --accent-soft:#eaf1ff;
+  --mark:#fef0c7; --mark-line:#d97706;
+  --good:#15803d; --good-soft:#eaf8ef;
+  --warn:#c2410c; --warn-soft:#fff1eb; --danger:#dc2626; --danger-soft:#fef2f2;
+  --d0:#2563eb; --d1:#0d9488; --d2:#d97706; --d3:#7c3aed; --d4:#4d7c0f;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --shadow:0 12px 32px rgba(15,23,42,.12),0 2px 6px rgba(15,23,42,.06);
+  --shadow-sm:0 2px 8px rgba(15,23,42,.06);
+  --r:10px;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     color-scheme:dark;
-    --bg:#0f131a; --surface:#171c26; --surface2:#202734; --ink:#e8ecf3; --ink2:#9aa5b8; --line:#2b3444;
-    --accent:#6ea0ff; --accent-ink:#0b1220; --accent-soft:#1c2a45;
-    --mark:#4a3a0c; --mark-line:#e0a81c; --good:#4cc48a; --warn:#f0954a;
-    --d0:#6ea0ff; --d1:#3fc7c7; --d2:#f0954a; --d3:#c496ea; --d4:#8fd05a;
-    --shadow:0 8px 28px rgba(0,0,0,.5);
+    --bg:#0d1016; --surface:#141922; --surface2:#1c222e; --surface3:#252d3c;
+    --ink:#edf1f7; --ink2:#98a3b6; --ink3:#69758a; --line:#242c3b; --line2:#333e52;
+    --accent:#60a5fa; --accent-hover:#3b82f6; --accent-ink:#09111f; --accent-soft:#17253e;
+    --mark:#42330c; --mark-line:#f59e0b;
+    --good:#4ade80; --good-soft:#12291c;
+    --warn:#fb923c; --warn-soft:#2e1a0f; --danger:#f87171; --danger-soft:#2d1518;
+    --d0:#60a5fa; --d1:#2dd4bf; --d2:#fbbf24; --d3:#c084fc; --d4:#a3e635;
+    --shadow:0 16px 40px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35);
+    --shadow-sm:0 2px 8px rgba(0,0,0,.3);
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#0f131a; --surface:#171c26; --surface2:#202734; --ink:#e8ecf3; --ink2:#9aa5b8; --line:#2b3444;
-  --accent:#6ea0ff; --accent-ink:#0b1220; --accent-soft:#1c2a45;
-  --mark:#4a3a0c; --mark-line:#e0a81c; --good:#4cc48a; --warn:#f0954a;
-  --d0:#6ea0ff; --d1:#3fc7c7; --d2:#f0954a; --d3:#c496ea; --d4:#8fd05a;
-  --shadow:0 8px 28px rgba(0,0,0,.5);
+  --bg:#0d1016; --surface:#141922; --surface2:#1c222e; --surface3:#252d3c;
+  --ink:#edf1f7; --ink2:#98a3b6; --ink3:#69758a; --line:#242c3b; --line2:#333e52;
+  --accent:#60a5fa; --accent-hover:#3b82f6; --accent-ink:#09111f; --accent-soft:#17253e;
+  --mark:#42330c; --mark-line:#f59e0b;
+  --good:#4ade80; --good-soft:#12291c;
+  --warn:#fb923c; --warn-soft:#2e1a0f; --danger:#f87171; --danger-soft:#2d1518;
+  --d0:#60a5fa; --d1:#2dd4bf; --d2:#fbbf24; --d3:#c084fc; --d4:#a3e635;
+  --shadow:0 16px 40px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35);
+  --shadow-sm:0 2px 8px rgba(0,0,0,.3);
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:14.5px/1.55 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .hidden{display:none!important}
-#app{display:flex;height:100%}
-/* buttons */
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 11px;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.btn:hover{background:var(--surface2)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
-.btn.primary:hover{filter:brightness(1.08)}
-.btn.ghost{border-color:transparent;background:transparent}
-.btn.ghost:hover{background:var(--surface2)}
-.btn.danger{color:var(--warn)}
-.btn.sm{padding:3px 8px;font-size:12px;border-radius:6px}
-.btn[disabled]{opacity:.5;cursor:default}
-.ico{width:16px;height:16px;flex:none}
-/* sidebar */
-#sidebar{width:292px;flex:none;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;transition:margin .2s}
-#sidebar.collapsed{margin-left:-292px}
-.sb-head{padding:14px 14px 10px;display:flex;align-items:center;gap:8px;justify-content:space-between}
-.brand{font-weight:600;letter-spacing:-.01em;font-size:16px;display:flex;gap:8px;align-items:center}
-.brand i{width:18px;height:18px;display:inline-block}
-.sb-tools{padding:0 14px 10px;display:flex;gap:6px;flex-wrap:wrap}
-#tree{flex:1;overflow:auto;padding:4px 8px 16px}
-.t-row{display:flex;align-items:center;gap:4px;border-radius:7px;padding:3px 6px 3px 0;cursor:pointer;min-height:32px}
+#app{display:flex;height:100%;width:100%}
+
+/* Buttons & icons */
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 11px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
+.btn:hover:not([disabled]){background:var(--surface2);border-color:var(--line2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover:not([disabled]){background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink2)}
+.btn.ghost:hover:not([disabled]){background:var(--surface2);color:var(--ink)}
+.btn.danger{color:var(--danger)}
+.btn.danger:hover:not([disabled]){background:var(--danger-soft);border-color:var(--danger)}
+.btn.warn{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+.btn.sm{padding:4px 8px;font-size:12px;border-radius:7px;gap:4px}
+.btn.icon-only{padding:6px;width:30px;height:30px}
+.btn.sm.icon-only{padding:4px;width:26px;height:26px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.ico{width:15px;height:15px;flex:none;display:inline-block}
+.ico-sm{width:13px;height:13px;flex:none;display:inline-block}
+.tag{font:500 11px var(--mono);padding:2px 7px;border-radius:6px;background:var(--surface2);color:var(--ink2);border:1px solid var(--line);white-space:nowrap}
+.tag.live{background:var(--good-soft);color:var(--good);border-color:transparent}
+.tag.demo{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+
+/* Sidebar */
+#sidebar{width:296px;flex:none;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;transition:margin .18s ease}
+#sidebar.collapsed{margin-left:-296px}
+.sb-head{padding:12px 12px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}
+.brand{font-weight:600;letter-spacing:-.02em;font-size:15px;display:flex;gap:8px;align-items:center}
+.brand-mark{width:24px;height:24px;border-radius:7px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.sb-sec{display:flex;flex-direction:column;min-height:0}
+.sb-chats{max-height:38%;border-bottom:1px solid var(--line);padding:8px 10px 10px;gap:6px}
+.sb-sec-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px}
+.sec-lbl{font:600 11px var(--mono);color:var(--ink3);text-transform:uppercase;letter-spacing:.07em}
+.search-wrap{position:relative;display:flex;align-items:center}
+.search-wrap svg{position:absolute;left:8px;color:var(--ink3);pointer-events:none}
+.search-wrap input{width:100%;padding:5px 8px 5px 27px;border:1px solid var(--line);border-radius:7px;background:var(--bg);font-size:12.5px;outline:none}
+.search-wrap input:focus{border-color:var(--accent);background:var(--surface)}
+#chatList{overflow:auto;display:flex;flex-direction:column;gap:2px;padding-right:2px}
+.c-row{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:7px;cursor:pointer;min-height:31px;position:relative}
+.c-row:hover{background:var(--surface2)}
+.c-row.active{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.c-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.c-count{font:11px var(--mono);color:var(--ink3)}
+.c-acts{display:none;gap:2px;flex:none}
+.c-row:hover .c-acts,.c-row.active .c-acts{display:flex}
+.c-row input.inline-ren{flex:1;min-width:0;border:1px solid var(--accent);border-radius:5px;padding:1px 5px;background:var(--surface);color:var(--ink);font-size:13px;outline:none}
+@media (hover:none){.c-acts{display:flex}}
+
+.sb-tree-wrap{flex:1;padding:10px 10px 4px;gap:6px}
+.sb-tools{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+#tree{flex:1;overflow:auto;padding:2px 0 12px}
+.t-row{display:flex;align-items:center;gap:5px;border-radius:7px;padding:4px 6px 4px 2px;cursor:pointer;min-height:30px}
 .t-row:hover{background:var(--surface2)}
 .t-row.active{background:var(--accent-soft)}
-.t-tw{width:20px;height:20px;border:0;background:none;border-radius:4px;color:var(--ink2);display:grid;place-items:center;flex:none;padding:0}
-.t-tw:hover{background:var(--line)}
-.t-dot{width:9px;height:9px;border-radius:50%;flex:none}
-.t-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.t-tw{width:18px;height:18px;border:0;background:none;border-radius:4px;color:var(--ink3);display:grid;place-items:center;flex:none;padding:0}
+.t-tw:hover{background:var(--surface3);color:var(--ink)}
+.t-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.t-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .t-row.min .t-title{color:var(--ink2);font-style:italic}
-.t-meta{font:11px var(--mono);color:var(--ink2)}
-.t-kids{margin-left:11px;border-left:1px solid var(--line);padding-left:3px}
-.sb-foot{border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:6px;flex-wrap:wrap}
-/* stage */
+.t-meta{font:11px var(--mono);color:var(--ink3)}
+.t-kids{margin-left:10px;border-left:1px solid var(--line);padding-left:4px}
+.sb-foot{border-top:1px solid var(--line);padding:9px 10px;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface)}
+
+/* Stage */
 #stage{flex:1;min-width:0;display:flex;flex-direction:column}
-#topbar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
-#topbar h1{font-size:15px;font-weight:600;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
-.seg button{border:0;background:var(--surface);padding:6px 12px;font-size:13px}
-.seg button.on{background:var(--accent);color:var(--accent-ink)}
-#dock{display:flex;gap:6px;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--bg);overflow-x:auto;align-items:center;min-height:0}
-#dock .lbl{font:11px var(--mono);color:var(--ink2);flex:none;text-transform:uppercase;letter-spacing:.06em}
-.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px;font-size:12px;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
-.chip:hover{border-color:var(--accent)}
+#topbar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--line);min-height:48px}
+#mainTitle{font-size:14.5px;font-weight:600;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;padding:2px 6px;border-radius:6px}
+#mainTitle:hover{background:var(--surface2)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--bg);gap:2px}
+.seg button{border:0;background:transparent;padding:4px 10px;font-size:12.5px;font-weight:500;border-radius:6px;color:var(--ink2);display:inline-flex;align-items:center;gap:5px}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
+#dock{display:flex;gap:6px;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--bg);overflow-x:auto;align-items:center}
+#dock .lbl{font:600 10.5px var(--mono);color:var(--ink3);flex:none;text-transform:uppercase;letter-spacing:.07em}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px;font-size:12px;white-space:nowrap;display:inline-flex;gap:6px;align-items:center;transition:border-color .12s,background .12s}
+.chip:hover{border-color:var(--accent);background:var(--accent-soft)}
 #work{flex:1;min-height:0;display:flex}
 #center{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
-/* messages */
-.thread{flex:1;overflow:auto;padding:18px 18px 8px}
-.thread-in{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+
+/* Messages */
+.thread{flex:1;overflow:auto;padding:18px 18px 10px;scroll-behavior:smooth}
+.thread-in{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.empty-state{margin:auto;text-align:center;max-width:440px;padding:48px 20px;color:var(--ink2)}
+.empty-state h2{margin:12px 0 6px;font-size:17px;color:var(--ink)}
+.empty-state p{margin:0 0 16px;font-size:13.5px}
+.starter-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .msg{display:flex;flex-direction:column;gap:4px;max-width:100%}
-.msg .who{font:11px var(--mono);color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
-.msg.user{align-self:flex-end;max-width:85%}
-.msg.user .bub{background:var(--accent);color:var(--accent-ink);border-radius:14px 14px 4px 14px;padding:9px 13px}
-.msg.ai .bub{background:var(--surface);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 14px}
+.msg-head{display:flex;align-items:center;gap:8px;padding:0 2px}
+.msg.user .msg-head{justify-content:flex-end}
+.msg .who{font:600 10.5px var(--mono);color:var(--ink3);text-transform:uppercase;letter-spacing:.07em}
+.msg.user{align-self:flex-end;max-width:84%}
+.msg.user .bub{background:var(--accent);color:var(--accent-ink);border-radius:14px 14px 4px 14px;padding:9px 13px;box-shadow:var(--shadow-sm)}
+.msg.ai .bub{background:var(--surface);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:11px 14px;box-shadow:var(--shadow-sm)}
+.msg.ai.has-err .bub{border-color:var(--warn);background:var(--warn-soft)}
 .bub .txt{white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.user .who{text-align:right}
-.msg-actions{display:flex;gap:4px;opacity:.0;transition:opacity .15s}
-.msg:hover .msg-actions,.msg:focus-within .msg-actions{opacity:1}
+.msg-actions{display:flex;gap:3px;flex-wrap:wrap;opacity:0;transition:opacity .12s;align-items:center}
+.msg.user .msg-actions{justify-content:flex-end}
+.msg:hover .msg-actions,.msg:focus-within .msg-actions,.msg.has-err .msg-actions{opacity:1}
 @media (hover:none){.msg-actions{opacity:1}}
-.anc{background:var(--mark);border-bottom:2px solid var(--mark-line);cursor:pointer;border-radius:2px;color:inherit}
+.anc{background:var(--mark);border-bottom:2px solid var(--mark-line);cursor:pointer;border-radius:3px;padding:0 1px;color:inherit}
 .anc:hover{filter:brightness(.95)}
-.anc sup{font:600 10px var(--mono);color:var(--ink);background:var(--mark-line);border-radius:6px;padding:0 4px;margin-left:2px}
+.anc[data-n]::after{content:attr(data-n);font:600 10px var(--mono);background:var(--mark-line);color:#fff;border-radius:6px;padding:0 4px;margin-left:3px;vertical-align:super}
 .msg.finding .bub{background:var(--accent-soft);border:1px solid var(--accent);border-left-width:4px;border-radius:10px;padding:10px 14px}
 .msg.finding .who{color:var(--accent)}
-.finding-link{font-size:12px;margin-top:6px}
-.typing{color:var(--ink2);font-style:italic}
-.err{color:var(--warn)}
-/* composer */
-.composer{padding:10px 18px 16px}
-.comp-in{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px}
+.finding-link{margin-top:8px;display:flex;gap:6px;align-items:center}
+.typing{color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1s infinite ease-in-out}
+@keyframes pulse{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+.err-box{color:var(--warn);font-size:13.5px}
+.err-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* Composer */
+.composer{padding:8px 18px 14px;background:linear-gradient(to top,var(--bg) 75%,transparent)}
+.comp-in{max-width:780px;margin:0 auto;display:flex;gap:6px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:7px 8px;box-shadow:var(--shadow-sm);transition:border-color .15s}
 .comp-in:focus-within{border-color:var(--accent)}
-.comp-in textarea{flex:1;border:0;outline:0;resize:none;background:transparent;max-height:140px;min-height:24px;padding:4px 6px}
-.hint{max-width:760px;margin:6px auto 0;font-size:12px;color:var(--ink2)}
-.att-btn{flex:none;font-size:16px;padding:6px 8px}
-.att-preview{max-width:760px;margin:0 auto 6px;display:flex;gap:6px;flex-wrap:wrap}
-.att-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.att-row.compact .att-thumb{max-width:84px;max-height:84px}
-.att-thumb{max-width:140px;max-height:140px;border-radius:9px;object-fit:cover;border:1px solid var(--line);display:block}
-.att-file{display:inline-flex;align-items:center}
-.edit-bub{background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:9px 11px;max-width:100%}
-.edit-bub textarea{width:100%;min-width:220px;background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:inherit;resize:vertical;min-height:40px}
-/* branch panel */
-#panel{width:min(46%,560px);min-width:380px;flex:none;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.comp-in textarea{flex:1;border:0;outline:0;resize:none;background:transparent;max-height:150px;min-height:24px;padding:4px 6px;line-height:1.45}
+.hint{max-width:780px;margin:5px auto 0;font-size:11.5px;color:var(--ink3);display:flex;justify-content:space-between;gap:8px}
+.att-preview{max-width:780px;margin:0 auto 6px;display:flex;gap:6px;flex-wrap:wrap}
+.att-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.att-row.compact .att-thumb{max-width:86px;max-height:86px}
+.att-thumb{max-width:150px;max-height:150px;border-radius:8px;object-fit:cover;border:1px solid var(--line);display:block}
+.edit-bub{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--accent);border-radius:14px;padding:10px 12px;width:min(540px,100%)}
+.edit-bub textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--ink);resize:vertical;min-height:54px;outline:none}
+.edit-bub textarea:focus{border-color:var(--accent)}
+
+/* Branch panel */
+#panel{width:min(46%,560px);min-width:360px;flex:none;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .p-head{padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .crumbs{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center;font-size:12px;color:var(--ink2)}
-.crumbs button{border:0;background:none;padding:1px 4px;border-radius:4px;color:var(--accent);font-size:12px}
+.crumbs button{border:0;background:none;padding:1px 5px;border-radius:5px;color:var(--accent);font-size:12px;font-weight:500}
 .crumbs button:hover{background:var(--accent-soft)}
-.p-title{display:flex;gap:6px;align-items:center}
-.p-title input{flex:1;min-width:0;font-weight:600;font-size:16px;border:1px solid transparent;background:transparent;border-radius:6px;padding:2px 6px}
-.p-title input:hover,.p-title input:focus{border-color:var(--line);background:var(--surface)}
-.p-acts{display:flex;gap:6px;flex-wrap:wrap}
-.quote{margin:12px 14px 0;border-left:3px solid var(--mark-line);background:var(--mark);padding:8px 12px;border-radius:0 8px 8px 0;font-size:13px}
-.quote small{display:block;font:11px var(--mono);color:var(--ink2);margin-bottom:2px;text-transform:uppercase;letter-spacing:.05em}
-.summary{margin:12px 14px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px 12px;font-size:13px}
-.summary h4{margin:0 0 4px;font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);display:flex;justify-content:space-between;align-items:center}
+.p-title{display:flex;gap:7px;align-items:center}
+.p-title input{flex:1;min-width:0;font-weight:600;font-size:15.5px;border:1px solid transparent;background:transparent;border-radius:7px;padding:2px 6px}
+.p-title input:hover,.p-title input:focus{border-color:var(--line);background:var(--bg);outline:none}
+.p-acts{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.quote{margin:10px 14px 0;border-left:3px solid var(--mark-line);background:var(--mark);padding:8px 11px;border-radius:0 8px 8px 0;font-size:13px}
+.quote small{display:block;font:600 10.5px var(--mono);color:var(--ink2);margin-bottom:2px;text-transform:uppercase;letter-spacing:.06em}
+.summary{margin:10px 14px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px 12px;font-size:13px;box-shadow:var(--shadow-sm)}
+.summary h4{margin:0 0 5px;font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--ink2);display:flex;justify-content:space-between;align-items:center}
 .summary .txt{white-space:pre-wrap}
-.empty{color:var(--ink2);text-align:center;padding:40px 20px}
-/* map */
-#mapView{position:absolute;inset:0;background:var(--bg);background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px;overflow:hidden;touch-action:none;cursor:grab}
+
+/* Map */
+#mapView{position:absolute;inset:0;background:var(--bg);background-image:radial-gradient(var(--line2) 1px,transparent 1px);background-size:22px 22px;overflow:hidden;touch-action:none;cursor:grab}
 #mapView.drag{cursor:grabbing}
 #mapSvg{width:100%;height:100%;display:block}
-.mapctl{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
-.maplegend{position:absolute;left:12px;bottom:12px;font-size:12px;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;max-width:260px}
-.node rect{fill:var(--surface);stroke-width:1.5}
+.mapctl{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px}
+.maplegend{position:absolute;left:14px;bottom:14px;font-size:12px;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:7px 11px;max-width:280px;box-shadow:var(--shadow-sm)}
+.node rect{fill:var(--surface);stroke-width:1.6}
 .node text{fill:var(--ink);font:500 13px var(--sans);pointer-events:none}
 .node .sub{fill:var(--ink2);font:11px var(--mono)}
 .node.active rect{fill:var(--accent-soft)}
 .node.min rect{stroke-dasharray:4 3}
 .node{cursor:pointer}
-.edge{fill:none;stroke:var(--line);stroke-width:1.6}
+.edge{fill:none;stroke:var(--line2);stroke-width:1.6}
 .tog circle{fill:var(--surface);stroke:var(--ink2)}
-.tog text{fill:var(--ink);font:600 12px var(--mono);text-anchor:middle;pointer-events:none}
-/* selection popover */
-#selpop{position:fixed;z-index:60;background:var(--ink);color:var(--bg);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:flex;gap:6px;align-items:center;max-width:min(420px,calc(100vw - 20px))}
-#selpop input{background:transparent;border:0;outline:0;color:var(--bg);min-width:0;flex:1;padding:4px 6px;width:190px}
+.tog text{fill:var(--ink);font:600 11px var(--mono);text-anchor:middle;pointer-events:none}
+
+/* Selection popover */
+#selpop{position:fixed;z-index:60;background:var(--ink);color:var(--bg);border-radius:11px;box-shadow:var(--shadow);padding:5px 6px;display:flex;gap:6px;align-items:center;max-width:min(430px,calc(100vw - 20px))}
+#selpop input{background:transparent;border:0;outline:0;color:var(--bg);min-width:0;flex:1;padding:4px 7px;width:200px;font-size:13px}
 #selpop input::placeholder{color:var(--bg);opacity:.6}
 #selpop .btn{border-color:transparent;background:var(--accent);color:var(--accent-ink)}
-/* modal */
-#modal{position:fixed;inset:0;background:rgba(10,14,22,.5);z-index:80;display:grid;place-items:center;padding:16px}
-.dlg{background:var(--surface);border:1px solid var(--line);border-radius:14px;max-width:680px;width:100%;max-height:88vh;overflow:auto;padding:20px;box-shadow:var(--shadow)}
-.dlg h2{margin:0 0 10px;font-size:18px}
-.dlg label{display:block;font-size:13px;margin:12px 0 4px;color:var(--ink2)}
-.dlg input[type=text],.dlg input[type=password],.dlg select,.dlg textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+
+/* Modal & Toast */
+#modal{position:fixed;inset:0;background:rgba(10,14,22,.52);backdrop-filter:blur(3px);z-index:80;display:grid;place-items:center;padding:16px}
+.dlg{background:var(--surface);border:1px solid var(--line);border-radius:14px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:20px;box-shadow:var(--shadow)}
+.dlg h2{margin:0 0 8px;font-size:17px;letter-spacing:-.01em}
+.dlg p{margin:0 0 10px;font-size:13.5px;color:var(--ink2)}
+.dlg label{display:block;font-size:12.5px;font-weight:500;margin:12px 0 4px;color:var(--ink2)}
+.dlg input[type=text],.dlg input[type=password],.dlg select,.dlg textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13.5px;outline:none}
+.dlg input:focus,.dlg select:focus,.dlg textarea:focus{border-color:var(--accent)}
 .dlg table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}
 .dlg th,.dlg td{border-top:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
-.dlg th{font:11px var(--mono);text-transform:uppercase;color:var(--ink2);letter-spacing:.05em}
+.dlg th{font:600 10.5px var(--mono);text-transform:uppercase;color:var(--ink3);letter-spacing:.06em}
 .dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
-.tag{font:11px var(--mono);padding:1px 6px;border-radius:5px;background:var(--surface2)}
-.good{color:var(--good)} .warnt{color:var(--warn)}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;z-index:90;font-size:13px}
+.dlg .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dlg .card-box{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);margin-top:10px}
+.dlg textarea[readonly]{font:12px var(--mono)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;z-index:95;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);max-width:calc(100vw - 24px)}
+#toast button{background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:3px 9px;font-size:12px;font-weight:600}
 #scrim{display:none}
-/* phones */
-@media (max-width:820px){
-  #sidebar{position:fixed;z-index:50;inset:0 auto 0 0;width:min(86vw,320px);margin-left:0;transform:translateX(-102%);transition:transform .2s;box-shadow:var(--shadow)}
+
+/* Mobile */
+@media (max-width:860px){
+  #sidebar{position:fixed;z-index:55;inset:0 auto 0 0;width:min(86vw,316px);margin-left:0;transform:translateX(-104%);transition:transform .2s ease;box-shadow:var(--shadow)}
   #sidebar.collapsed{margin-left:0}
   #sidebar.open{transform:none}
-  #scrim.on{display:block;position:fixed;inset:0;background:rgba(10,14,22,.45);z-index:45}
-  #panel{position:fixed;inset:0;z-index:40;width:auto;min-width:0;border-left:0}
-  .thread{padding:12px 12px 6px}.composer{padding:8px 12px 12px}
+  #scrim.on{display:block;position:fixed;inset:0;background:rgba(10,14,22,.45);z-index:50}
+  #panel{position:fixed;inset:0;z-index:45;width:auto;min-width:0;border-left:0}
+  .thread{padding:12px 12px 6px}
+  .composer{padding:6px 12px 12px}
   .hide-m{display:none!important}
   .msg.user{max-width:92%}
+  .dlg .grid2{grid-template-columns:1fr}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.anc[data-n]::after{content:attr(data-n);font:600 10px var(--mono);background:var(--mark-line);color:var(--bg);border-radius:6px;padding:0 4px;margin-left:3px;vertical-align:super}
-.dlg textarea[readonly]{font:12px var(--mono)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
-  <aside id="sidebar" aria-label="Branch outline">
+  <aside id="sidebar" aria-label="Workspace navigation">
     <div class="sb-head">
-      <div class="brand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M6 12h6a4 4 0 0 0 4-0"/></svg>Branchwork</div>
-      <button class="btn ghost sm" id="sbClose" aria-label="Collapse sidebar">&#x2715;</button>
+      <div class="brand">
+        <span class="brand-mark">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><path d="M6 7.7v8.6M6 12h9.8"/></svg>
+        </span>
+        <span>Branchwork</span>
+      </div>
+      <button class="btn ghost sm icon-only" id="sbClose" aria-label="Collapse sidebar" title="Collapse sidebar">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
     </div>
-    <div class="sb-tools">
-      <button class="btn sm" id="expAll">Expand all</button>
-      <button class="btn sm" id="colAll">Collapse all</button>
-      <label class="btn sm" for="showArch" style="cursor:pointer"><input type="checkbox" id="showArch"> Archived</label>
+
+    <div class="sb-sec sb-chats">
+      <div class="sb-sec-head">
+        <span class="sec-lbl">Chats</span>
+        <button class="btn sm primary" id="btnNewChat">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          New chat
+        </button>
+      </div>
+      <div class="search-wrap">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="chatSearch" placeholder="Filter chats…" aria-label="Filter chats">
+      </div>
+      <div id="chatList" role="listbox" aria-label="Saved chats"></div>
     </div>
-    <div id="tree" role="tree"></div>
+
+    <div class="sb-sec sb-tree-wrap">
+      <div class="sb-sec-head">
+        <span class="sec-lbl">Branches</span>
+        <div class="sb-tools">
+          <button class="btn ghost sm" id="expAll" title="Expand all branches">Expand</button>
+          <button class="btn ghost sm" id="colAll" title="Collapse all branches">Fold</button>
+          <label class="btn ghost sm" for="showArch" style="cursor:pointer;gap:4px"><input type="checkbox" id="showArch"> Arch</label>
+        </div>
+      </div>
+      <div id="tree" role="tree"></div>
+    </div>
+
     <div class="sb-foot">
-      <button class="btn sm" id="btnSettings">AI settings</button>
-      <button class="btn sm" id="btnFeas">Feasibility</button>
-      <button class="btn sm" id="btnExport">Copy JSON</button>
-      <button class="btn sm" id="btnReset">Reset demo</button>
+      <button class="btn sm" id="btnSettings">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        AI settings
+      </button>
+      <button class="btn sm" id="btnBackup">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        Backup
+      </button>
+      <button class="btn sm" id="btnFeas">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        Sync notes
+      </button>
+      <button class="btn sm" id="btnLoadDemo">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        Demo chat
+      </button>
     </div>
   </aside>
   <div id="scrim"></div>
+
   <main id="stage">
     <header id="topbar">
-      <button class="btn ghost" id="sbOpen" aria-label="Toggle sidebar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <h1 id="mainTitle">Main chat</h1>
-      <div class="seg" role="tablist" aria-label="View">
-        <button id="vChat" class="on" role="tab">Chat</button>
-        <button id="vMap" role="tab">Map</button>
+      <button class="btn ghost icon-only" id="sbOpen" aria-label="Toggle sidebar" title="Toggle sidebar">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+      </button>
+      <h1 id="mainTitle" title="Click to rename chat">Main chat</h1>
+      <button class="tag hide-m" id="aiBadge" title="Open AI settings" style="cursor:pointer"></button>
+      <div class="seg" role="tablist" aria-label="Workspace view">
+        <button id="vChat" class="on" role="tab">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>
+          Chat
+        </button>
+        <button id="vMap" role="tab">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6h7M6 8.5V14a4 4 0 0 0 4 4h5.5"/></svg>
+          Map
+        </button>
       </div>
-      <button class="btn ghost" id="btnTheme" aria-label="Toggle theme">Theme</button>
+      <button class="btn ghost icon-only" id="btnTheme" aria-label="Toggle light or dark theme" title="Toggle theme">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
     </header>
+
     <div id="dock" class="hidden"></div>
+
     <div id="work">
       <section id="center">
         <div id="chatView" style="display:flex;flex-direction:column;flex:1;min-height:0">
@@ -229,297 +348,1001 @@ button{cursor:pointer}
           <div class="composer">
             <div class="att-preview" id="mainAttPrev"></div>
             <div class="comp-in">
-              <button class="btn ghost sm att-btn" id="mainAttBtn" type="button" title="Attach image or PDF" aria-label="Attach image or PDF">&#128206;</button>
+              <button class="btn ghost sm icon-only" id="mainAttBtn" type="button" title="Attach image or PDF" aria-label="Attach image or PDF">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              </button>
               <input type="file" id="mainAttInput" accept="image/*,application/pdf" multiple class="hidden">
-              <textarea id="mainInput" rows="1" placeholder="Message the main chat"></textarea>
+              <textarea id="mainInput" rows="1" placeholder="Message the main chat…"></textarea>
               <button class="btn primary" id="mainSend">Send</button>
             </div>
-            <div class="hint">Select any word or phrase in an AI reply to open a branch, or attach a photo/PDF. The main chat keeps going.</div>
+            <div class="hint">
+              <span>Highlight any word or phrase in a reply to branch off without interrupting the main chat.</span>
+              <span class="hide-m">Enter to send · Shift+Enter for newline</span>
+            </div>
           </div>
         </div>
+
         <div id="mapView" class="hidden">
-          <svg id="mapSvg" role="img" aria-label="Branch map"><g id="mapG"></g></svg>
-          <div class="maplegend">Drag to pan, scroll or pinch to zoom. Click a node to open it. Use the circle on a node to fold its sub-branches.</div>
+          <svg id="mapSvg" role="img" aria-label="Branch mind map"><g id="mapG"></g></svg>
+          <div class="maplegend">Drag to pan, scroll or pinch to zoom. Click any node to open it, or click the badge on a node to fold its sub-branches.</div>
           <div class="mapctl">
-            <button class="btn" id="zIn" aria-label="Zoom in">+</button>
-            <button class="btn" id="zOut" aria-label="Zoom out">&minus;</button>
-            <button class="btn" id="zFit">Fit</button>
+            <button class="btn icon-only" id="zIn" aria-label="Zoom in" title="Zoom in">+</button>
+            <button class="btn icon-only" id="zOut" aria-label="Zoom out" title="Zoom out">&minus;</button>
+            <button class="btn sm" id="zFit" title="Fit tree to screen">Fit</button>
           </div>
         </div>
       </section>
+
       <aside id="panel" class="hidden" aria-label="Branch discussion"></aside>
     </div>
   </main>
 </div>
+
 <div id="selpop" class="hidden">
-  <input type="text" id="selQ" placeholder="Ask about this (optional)" aria-label="Question for the new branch">
-  <button class="btn" id="selGo">Branch</button>
+  <input type="text" id="selQ" placeholder="Ask about this selection (optional)…" aria-label="Question for the new branch">
+  <button class="btn sm" id="selGo">Branch</button>
 </div>
 <div id="modal" class="hidden"></div>
 <div id="toast" class="hidden"></div>
+
 <script>
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s);
-function h(tag,attrs,...kids){const e=document.createElement(tag);for(const k in(attrs||{})){const v=attrs[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e}
-let _n=0;const uid=p=>p+Date.now().toString(36)+(_n++).toString(36);
+function h(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  for(const k in(attrs||{})){
+    const v=attrs[k];
+    if(v==null||v===false)continue;
+    if(k==='class')e.className=v;
+    else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else if(k==='html')e.innerHTML=v;
+    else e.setAttribute(k,v===true?'':v);
+  }
+  for(const c of kids.flat()){
+    if(c==null||c===false)continue;
+    e.append(c.nodeType?c:document.createTextNode(c));
+  }
+  return e;
+}
+function svgIco(pathD,cls='ico-sm'){
+  return h('span',{html:`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${pathD}</svg>`,style:'display:inline-flex'});
+}
+const ICONS={
+  trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  edit:'<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z"/>',
+  retry:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  branch:'<circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><path d="M6 7.7v8.6M6 12h9.8"/>',
+  pin:'<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1Z"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
+  paperclip:'<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>'
+};
+
+let _n=0;
+const uid=p=>p+Date.now().toString(36)+(_n++).toString(36);
 const clip=(s,n)=>s.length>n?s.slice(0,n-1).trimEnd()+'…':s;
-const KEY='branchwork.v1';
+const KEY_V2='branchwork.v2';
+const KEY_V1='branchwork.v1';
+const KEY_GEM='bw_gem';
+const KEY_OAI='bw_oai';
+const GEM_MODELS=['gemini-2.5-flash','gemini-2.5-pro','gemini-2.5-flash-lite','gemini-2.0-flash','__custom__'];
 
 /* ---------- state ---------- */
 let S=null;
-function newThread(o){return Object.assign({id:uid('t'),parentId:null,title:'Untitled',anchor:null,msgs:[],collapsed:false,status:'open',summary:''},o)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{toast('Could not save — storage is full (large attachments add up fast). This change may be lost on reload.')}catch(_){}}}
-function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);if(s&&s.threads&&s.threads.main)return s}}catch(e){}return null}
-const T=id=>S.threads[id];
-const kids=id=>Object.values(S.threads).filter(t=>t.parentId===id);
+function newThread(o){
+  return Object.assign({id:uid('t'),parentId:null,title:'Untitled',anchor:null,msgs:[],collapsed:false,status:'open',summary:''},o);
+}
+function newChatObj(title='New chat'){
+  const id=uid('c');
+  return {id,title,updatedAt:Date.now(),threads:{main:newThread({id:'main',title})}};
+}
+function defaultSettings(){
+  return {provider:'auto',gemModel:'gemini-2.5-flash',gemCustomModel:'',oaiUrl:'https://api.openai.com/v1',oaiModel:'gpt-4o-mini'};
+}
+function save(){
+  try{localStorage.setItem(KEY_V2,JSON.stringify(S))}
+  catch(e){try{toast('Storage is full — large attachments add up fast. Export a backup JSON or delete old attachments.')}catch(_){}}
+}
+function load(){
+  try{
+    const r2=localStorage.getItem(KEY_V2);
+    if(r2){
+      const s=JSON.parse(r2);
+      if(s&&s.chats&&Object.keys(s.chats).length){
+        if(!s.activeChatId||!s.chats[s.activeChatId])s.activeChatId=Object.keys(s.chats)[0];
+        s.settings=Object.assign(defaultSettings(),s.settings||{});
+        s.ui=Object.assign({view:'chat',activeId:null,sb:true,sbOpen:false,showArch:false},s.ui||{});
+        return s;
+      }
+    }
+    const r1=localStorage.getItem(KEY_V1);
+    if(r1){
+      const old=JSON.parse(r1);
+      if(old&&old.threads&&old.threads.main){
+        const cid=uid('c');
+        const title=old.threads.main.title&&old.threads.main.title!=='Main chat'?old.threads.main.title:'Imported v1 Chat';
+        const prov=old.settings&&old.settings.provider==='claude'?'auto':(old.settings&&old.settings.provider||'auto');
+        const migrated={
+          version:2,
+          activeChatId:cid,
+          chats:{[cid]:{id:cid,title,updatedAt:Date.now(),threads:old.threads}},
+          ui:Object.assign({view:'chat',activeId:null,sb:true,sbOpen:false,showArch:false},old.ui||{}),
+          settings:Object.assign(defaultSettings(),{provider:prov,gemModel:(old.settings&&old.settings.gemModel)||'gemini-2.5-flash'})
+        };
+        S=migrated;save();
+        return migrated;
+      }
+    }
+  }catch(e){}
+  return null;
+}
+
+const C=()=>S.chats[S.activeChatId];
+const threads=()=>C().threads;
+const T=id=>threads()[id];
+const kids=id=>Object.values(threads()).filter(t=>t.parentId===id);
 function descendants(id){const out=[];(function w(i){for(const k of kids(i)){out.push(k);w(k.id)}})(id);return out}
 function path(id){const p=[];let t=T(id);while(t){p.unshift(t);t=t.parentId?T(t.parentId):null}return p}
-const depthOf=id=>path(id).length-1;
+const depthOf=id=>Math.max(0,path(id).length-1);
 const countAll=id=>descendants(id).filter(t=>t.status!=='arch').length;
+function touchChat(){if(C())C().updatedAt=Date.now()}
 
-/* ---------- seed ---------- */
-function seed(){
-  const s={threads:{},ui:{view:'chat',activeId:null,sb:true,showArch:false},settings:{provider:'auto',gemModel:'gemini-2.5-flash'}};
-  S=s;
-  const main=newThread({id:'main',title:'Main chat'});s.threads.main=main;
+/* ---------- demo seed ---------- */
+function buildDemoChat(){
+  const c=newChatObj('Turbocharger Fundamentals');
+  const main=c.threads.main;
   const m=(t,role,text)=>{const x={id:uid('m'),role,text,t:Date.now()};t.msgs.push(x);return x};
   m(main,'user','Explain how a turbocharger works and why engineers add one to an engine.');
   const a1=m(main,'ai',"A turbocharger recovers energy that would leave through the exhaust. Hot exhaust gas spins an exhaust turbine, which is joined by a shaft to a compressor wheel on the intake side. The compressor packs more air into each cylinder, so the engine can burn more fuel per cycle and make more power from the same displacement.\n\nThree parts decide how it behaves. The wastegate bypasses exhaust around the turbine to cap boost pressure. The intercooler cools the compressed air so it is denser and less likely to knock. And turbo lag is the delay while the turbine spins up, because exhaust energy has to build before the compressor responds.\n\nIf the throttle closes suddenly while the compressor is still spinning fast, airflow collapses and compressor surge can occur: pressure pulses back through the wheel, which is loud and hard on the bearings.");
   m(main,'user','What limits how much boost I can run?');
   const a2=m(main,'ai',"Boost is limited from several sides at once. Knock sets the first ceiling on petrol engines, since higher charge air temperature raises the chance of detonation. Next, the compressor map shows the region where the wheel is efficient: push past its edges and it either surges or chokes. Finally, mechanical limits apply, including peak cylinder pressure, head gasket clamping, and the turbine's speed and temperature limits.\n\nIn practice you pick the turbo so your target airflow sits in the efficient island of its map, then use the wastegate and a good intercooler to hold boost where the engine is safe.");
-  function br(parent,msg,phrase,title,q,status){const i=msg.text.indexOf(phrase);const t=newThread({parentId:parent.id,title,anchor:{msgId:msg.id,start:i,end:i+phrase.length,text:phrase},status:status||'open'});s.threads[t.id]=t;m(t,'user',q);return t}
+  function br(parent,msg,phrase,title,q,status){
+    const i=msg.text.indexOf(phrase);
+    const t=newThread({parentId:parent.id,title,anchor:{msgId:msg.id,start:i,end:i+phrase.length,text:phrase},status:status||'open'});
+    c.threads[t.id]=t;m(t,'user',q);return t;
+  }
   const b1=br(main,a1,'compressor surge','Compressor surge','What exactly is compressor surge, and how do engineers avoid it?');
   const b1a1=m(b1,'ai',"Surge is an aerodynamic instability. When flow through the compressor drops too far at a given pressure ratio, the blades stall and the pressure downstream briefly exceeds what the wheel can push against. Flow reverses, pressure drops, the wheel recovers, and the cycle repeats several times a second.\n\nOn the compressor map it appears to the left of the surge line. Engineers keep the operating point away from that line, fit a blow-off or recirculation valve to dump pressure when the throttle closes, or choose a wheel with a wider flow range.");
   const b1a=br(b1,b1a1,'surge line','Surge line vs choke','How is the surge line different from the choke line on a compressor map?');
   m(b1a,'ai',"The surge line is the left edge of the map: low flow, high pressure ratio, unstable. The choke line is the right edge: flow is so high that the gas reaches sonic speed at the inducer, so extra speed adds no more flow and efficiency falls sharply. Between them lie the efficiency islands where you want to operate.");
-  m(b1,'user','Summarise when a recirculation valve is better than a blow-off valve.');
-  m(b1,'ai',"A recirculation valve sends the dumped air back into the intake before the compressor. That keeps the mass-flow sensor reading correct and avoids a rich mixture, so it suits cars that meter air upstream of the turbo. A vent-to-atmosphere blow-off valve is simpler and louder, and works on engines that use a speed-density setup. Both stop surge when the throttle closes.");
-  b1.summary="Compressor surge is flow reversal when the compressor operates left of its surge line. Avoid it by keeping the operating point on the map, adding a recirculation or blow-off valve, or picking a wheel with a wider flow range.";
-  const b2=br(main,a1,'wastegate','Wastegate vs blow-off valve','What is the difference between a wastegate and a blow-off valve?');
-  m(b2,'ai',"They protect different sides of the turbo. The wastegate works on the exhaust side: it opens to let gas bypass the turbine, which limits shaft speed and boost. The blow-off valve works on the intake side: it opens when the throttle shuts to release trapped pressure and prevent surge. One controls how much boost you make, the other controls what happens when you lift.");
-  b2.summary="The wastegate caps boost by bypassing exhaust around the turbine. The blow-off valve releases intake pressure on throttle lift to prevent surge. Different sides, different jobs.";
+  b1.summary="Compressor surge is flow reversal when the compressor operates left of its surge line. Avoid it by staying inside the map, fitting a blow-off/recirculation valve, or picking a wider-range wheel.";
+  const b2=br(main,a1,'wastegate','Wastegate vs BOV','What is the difference between a wastegate and a blow-off valve?');
+  m(b2,'ai',"They protect different sides of the turbo. The wastegate works on the exhaust side: it opens to let gas bypass the turbine, which limits shaft speed and boost. The blow-off valve works on the intake side: it opens when the throttle shuts to release trapped pressure and prevent surge.");
+  b2.summary="The wastegate caps boost by bypassing exhaust around the turbine. The blow-off valve releases intake pressure on throttle lift to prevent surge.";
   main.msgs.push({id:uid('m'),role:'finding',text:b2.summary,fromBranch:b2.id,t:Date.now()});
   const b3=br(main,a1,'turbo lag','Turbo lag','Which design choices reduce turbo lag?','min');
-  m(b3,'ai',"Smaller, lighter turbine wheels spin up faster. Twin-scroll housings and variable-geometry vanes keep exhaust velocity high at low engine speed, and twin-turbo layouts split the work between a small and large unit. Electric assistance can also spool the compressor before exhaust energy arrives.");
+  m(b3,'ai',"Smaller, lighter turbine wheels spin up faster. Twin-scroll housings and variable-geometry vanes keep exhaust velocity high at low engine speed, and twin-turbo or e-turbo layouts bridge the gap before exhaust energy arrives.");
   const b4=br(main,a2,'compressor map','Reading a compressor map','Walk me through reading a compressor map for sizing.');
-  m(b4,'ai',"The horizontal axis is corrected mass flow and the vertical axis is pressure ratio. Compute your target airflow and pressure ratio, then plot that point. Aim for it to land inside the 70 percent or higher efficiency islands, with margin from the surge line on the left and the choke line on the right.");
-  S=s;save();
+  m(b4,'ai',"The horizontal axis is corrected mass flow and the vertical axis is pressure ratio. Compute your target airflow and pressure ratio, plot that point, and aim for the 70%+ efficiency islands with margin from both surge and choke.");
+  return {chat:c,firstBranchId:b1.id};
 }
-
-/* ---------- context for a branch ---------- */
-function ctxText(id){
-  const p=path(id);const parts=[];
-  for(let i=0;i<p.length;i++){
-    const t=p[i],next=p[i+1];let msgs=t.msgs.filter(x=>!x.pending&&!x.error);
-    if(next){const idx=msgs.findIndex(x=>x.id===next.anchor.msgId);if(idx>=0)msgs=msgs.slice(0,idx+1)}
-    const head=i===0?'MAIN CONVERSATION':'BRANCH "'+t.title+'"'+(t.anchor?' (opened from the selection "'+t.anchor.text+'")':'');
-    parts.push('['+head+']\n'+msgs.map(x=>(x.role==='user'?'User':x.role==='ai'?'Assistant':'Finding from branch')+': '+x.text+(x.atts&&x.atts.length?' [attached: '+x.atts.map(a=>a.name).join(', ')+']':'')).join('\n'));
-  }
-  return parts.join('\n\n');
-}
-function promptFor(id){
-  const t=T(id);const branch=!!t.parentId;
-  const sys=branch?'You are answering inside a side branch of a larger conversation. Stay focused on the branch topic and on the text the user selected. Use the parent conversation only as background. Be concise and concrete.':'You are a helpful assistant in an ongoing conversation. Be concise and concrete.';
-  return sys+'\nPlain text only, no markdown headings.\n\n'+ctxText(id)+'\n\nReply to the latest user message in the last section.';
+function seedFresh(){
+  const {chat,firstBranchId}=buildDemoChat();
+  S={version:2,activeChatId:chat.id,chats:{[chat.id]:chat},ui:{view:'chat',activeId:null,sb:true,sbOpen:false,showArch:false},settings:defaultSettings()};
+  if(!isPhone())S.ui.activeId=firstBranchId;
+  save();
 }
 
 /* ---------- AI engine ---------- */
-const AI={sample:null,kind:'demo'};
-async function initAI(){
-  try{if(window.claude&&claude.use){const s=await claude.use('sample');if(s){AI.sample=s}}}catch(e){}
-  const p=S.settings.provider;
-  const hasGemKey=!!(localStorage.getItem('bw_gem')||'').trim();
-  AI.kind=p==='auto'?(AI.sample?'claude':(hasGemKey?'gemini':'demo')):p;
-  if(AI.kind==='claude'&&!AI.sample)AI.kind='demo';
-  updateAIBadge&&updateAIBadge();
+const AI={kind:'demo'};
+const controllers={};
+const busy={};
+const drafts={};
+const pendingAtt={};
+let editing=null;
+let renamingChatId=null;
+let chatQuery='';
+
+function activeGemModel(){
+  return S.settings.gemModel==='__custom__'?(S.settings.gemCustomModel.trim()||'gemini-2.5-flash'):S.settings.gemModel;
 }
-async function callAI(prompt,id,mode){
-  if(AI.kind==='claude'&&AI.sample){const r=await AI.sample(prompt,{cache:false,modelTier:'quick'});return(r.text||'').trim()}
-  if(AI.kind==='gemini'){
-    const key=localStorage.getItem('bw_gem')||'';if(!key)throw new Error('Add a Gemini API key in AI settings.');
-    const atts=(mode!=='summary'&&id)?lastUserAtts(id):[];
-    const parts=[{text:prompt}];
-    for(const a of atts){const comma=a.dataUrl.indexOf(',');parts.push({inlineData:{mimeType:a.mime,data:a.dataUrl.slice(comma+1)}})}
-    const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),25000);
-    let r;
-    try{
-      r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(S.settings.gemModel)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts}]}),signal:ctrl.signal});
-    }catch(e){
-      if(e.name==='AbortError')throw new Error('Gemini did not respond within 25 seconds. This is usually a blocked or slow network connection, not your key. Try switching between Wi-Fi and mobile data, then send again.');
-      throw new Error('Could not reach Gemini (network error). Check your internet connection and try again.');
-    }finally{clearTimeout(to)}
-    if(!r.ok){
-      let detail='';try{const ej=await r.json();detail=ej&&ej.error&&ej.error.message?' '+ej.error.message:''}catch(e){}
-      throw new Error('Gemini returned '+r.status+'.'+detail+' Check the key and model name in AI settings.');
+function resolveAI(){
+  const p=S.settings.provider||'auto';
+  const hasGem=!!(localStorage.getItem(KEY_GEM)||'').trim();
+  const hasOai=!!(localStorage.getItem(KEY_OAI)||'').trim()||/localhost|127\.0\.0\.1/.test(S.settings.oaiUrl||'');
+  if(p==='auto')AI.kind=hasGem?'gemini':(hasOai&&S.settings.oaiModel?'openai':'demo');
+  else AI.kind=p;
+  updateAIBadge();
+}
+function updateAIBadge(){
+  const b=$('#aiBadge');if(!b)return;
+  if(AI.kind==='gemini'){b.textContent='Gemini · '+clip(activeGemModel(),22);b.className='tag live hide-m'}
+  else if(AI.kind==='openai'){b.textContent='OpenAI · '+clip(S.settings.oaiModel||'custom',20);b.className='tag live hide-m'}
+  else{b.textContent='Demo mode · Add key';b.className='tag demo hide-m'}
+}
+
+function buildConversationPayload(id){
+  const p=path(id);
+  const target=T(id);
+  const isBranch=!!target.parentId;
+  const sys=isBranch
+    ?`You are answering inside a focused side branch of a larger conversation.\nBranch title: "${target.title}".`+(target.anchor?`\nTriggered from selected text: "${target.anchor.text}".`:'')+`\nStay focused on this branch topic using the parent conversation only as background context. Be clear, concrete, and concise.`
+    :`You are a helpful, knowledgeable AI assistant in an ongoing conversation. Be clear, concrete, and well-structured.`;
+
+  const turns=[];
+  for(let i=0;i<p.length;i++){
+    const t=p[i],next=p[i+1];
+    let msgs=t.msgs.filter(x=>!x.pending&&!x.error);
+    if(next&&next.anchor){
+      const idx=msgs.findIndex(x=>x.id===next.anchor.msgId);
+      if(idx>=0)msgs=msgs.slice(0,idx+1);
     }
-    const j=await r.json();return(j.candidates&&j.candidates[0]&&j.candidates[0].content.parts.map(p=>p.text).join('')||'').trim()||'(empty reply)';
+    let firstInBranch=i>0;
+    for(const m of msgs){
+      const role=m.role==='ai'?'model':'user';
+      let txt=m.text||'';
+      if(m.role==='finding')txt='[Transferred finding from a side branch]: '+txt;
+      if(firstInBranch&&role==='user'){
+        txt=`[Side branch "${t.title}"`+(t.anchor?` opened from "${clip(t.anchor.text,160)}"`:'')+`]\n`+txt;
+        firstInBranch=false;
+      }
+      const atts=m.atts||[];
+      const prev=turns[turns.length-1];
+      if(prev&&prev.role===role){
+        if(txt)prev.text=(prev.text?prev.text+'\n\n':'')+txt;
+        if(atts.length)prev.atts.push(...atts);
+      }else{
+        turns.push({role,text:txt,atts:atts.slice()});
+      }
+    }
   }
-  await new Promise(r=>setTimeout(r,550+Math.random()*500));
-  return mode==='summary'?demoSummary(id):demoReply(id);
+  if(!turns.length||turns[turns.length-1].role!=='user'){
+    turns.push({role:'user',text:'Please continue.',atts:[]});
+  }
+  return {sys,turns};
 }
-function lastUserAtts(id){const t=T(id);if(!t)return[];for(let i=t.msgs.length-1;i>=0;i--){const m=t.msgs[i];if(m.role==='user')return m.atts||[]}return[]}
+
+function updateStreamingDOM(tid,mid,text){
+  const el=document.querySelector(`.txt[data-tid="${tid}"][data-mid="${mid}"]`);
+  if(el){
+    el.classList.remove('typing');
+    el.textContent=text;
+    const sc=el.closest('.thread');
+    if(sc&&sc.scrollHeight-sc.scrollTop-sc.clientHeight<140)sc.scrollTop=sc.scrollHeight;
+  }
+}
+
+async function callGemini(sys,turns,signal,onChunk){
+  const key=(localStorage.getItem(KEY_GEM)||'').trim();
+  if(!key)throw new Error('No Gemini API key saved. Open AI settings to paste your Google AI Studio key.');
+  const model=activeGemModel();
+  const contents=turns.map(turn=>{
+    const parts=[];
+    if(turn.text)parts.push({text:turn.text});
+    for(const a of (turn.atts||[])){
+      const comma=a.dataUrl.indexOf(',');
+      if(comma>=0)parts.push({inlineData:{mimeType:a.mime,data:a.dataUrl.slice(comma+1)}});
+    }
+    if(!parts.length)parts.push({text:' '});
+    return {role:turn.role,parts};
+  });
+  const body=JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents});
+  const base=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}`;
+
+  const parseErr=async res=>{
+    let detail='';
+    try{const j=await res.json();detail=j&&j.error&&j.error.message?' '+j.error.message:''}catch(_){}
+    return new Error(`Gemini error (${res.status}).${detail} Check your key and model in AI settings.`);
+  };
+
+  if(onChunk){
+    try{
+      const r=await fetch(`${base}:streamGenerateContent?alt=sse`,{
+        method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body,signal
+      });
+      if(!r.ok)throw await parseErr(r);
+      if(r.body){
+        const reader=r.body.getReader();
+        const dec=new TextDecoder();
+        let buf='',full='';
+        while(true){
+          const {value,done}=await reader.read();
+          if(done)break;
+          buf+=dec.decode(value,{stream:true});
+          const lines=buf.split(/\r?\n/);
+          buf=lines.pop()||'';
+          for(const line of lines){
+            if(!line.startsWith('data:'))continue;
+            const payload=line.slice(5).trim();
+            if(!payload||payload==='[DONE]')continue;
+            try{
+              const j=JSON.parse(payload);
+              const piece=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(p=>p.text||'').join('');
+              if(piece){full+=piece;onChunk(full)}
+            }catch(_){}
+          }
+        }
+        if(full.trim())return full.trim();
+      }
+    }catch(e){
+      if(e.name==='AbortError')throw e;
+      if(/^Gemini error/.test(e.message))throw e;
+      /* fall through to non-streaming endpoint */
+    }
+  }
+
+  const r=await fetch(`${base}:generateContent`,{
+    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body,signal
+  });
+  if(!r.ok)throw await parseErr(r);
+  const j=await r.json();
+  const txt=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(p=>p.text||'').join('').trim();
+  return txt||'(empty reply)';
+}
+
+async function callOpenAI(sys,turns,signal,onChunk){
+  const url=(S.settings.oaiUrl||'https://api.openai.com/v1').replace(/\/+$/,'')+'/chat/completions';
+  const key=(localStorage.getItem(KEY_OAI)||'').trim();
+  const model=(S.settings.oaiModel||'gpt-4o-mini').trim();
+  const messages=[{role:'system',content:sys}];
+  for(const turn of turns){
+    const role=turn.role==='model'?'assistant':'user';
+    const imgs=(turn.atts||[]).filter(a=>a.mime&&a.mime.startsWith('image/'));
+    const pdfs=(turn.atts||[]).filter(a=>a.mime==='application/pdf');
+    const txt=(turn.text||'')+(pdfs.length?`\n[Attached PDF(s): ${pdfs.map(a=>a.name).join(', ')} — note: OpenAI-compatible endpoints usually require Gemini for direct PDF parsing]`:'');
+    if(imgs.length&&role==='user'){
+      const parts=[];
+      if(txt)parts.push({type:'text',text:txt});
+      imgs.forEach(a=>parts.push({type:'image_url',image_url:{url:a.dataUrl}}));
+      messages.push({role,content:parts});
+    }else{
+      messages.push({role,content:txt||' '});
+    }
+  }
+  const headers={'Content-Type':'application/json'};
+  if(key)headers.Authorization='Bearer '+key;
+
+  const parseErr=async res=>{
+    let detail='';
+    try{const j=await res.json();detail=j&&j.error&&j.error.message?' '+j.error.message:''}catch(_){}
+    return new Error(`API error (${res.status}).${detail} Check endpoint, model, and key in AI settings.`);
+  };
+
+  if(onChunk){
+    try{
+      const r=await fetch(url,{method:'POST',headers,body:JSON.stringify({model,messages,stream:true}),signal});
+      if(!r.ok)throw await parseErr(r);
+      if(r.body){
+        const reader=r.body.getReader();
+        const dec=new TextDecoder();
+        let buf='',full='';
+        while(true){
+          const {value,done}=await reader.read();
+          if(done)break;
+          buf+=dec.decode(value,{stream:true});
+          const lines=buf.split(/\r?\n/);
+          buf=lines.pop()||'';
+          for(const line of lines){
+            if(!line.startsWith('data:'))continue;
+            const payload=line.slice(5).trim();
+            if(!payload||payload==='[DONE]')continue;
+            try{
+              const j=JSON.parse(payload);
+              const piece=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;
+              if(piece){full+=piece;onChunk(full)}
+            }catch(_){}
+          }
+        }
+        if(full.trim())return full.trim();
+      }
+    }catch(e){
+      if(e.name==='AbortError')throw e;
+      if(/^API error/.test(e.message))throw e;
+    }
+  }
+
+  const r=await fetch(url,{method:'POST',headers,body:JSON.stringify({model,messages,stream:false}),signal});
+  if(!r.ok)throw await parseErr(r);
+  const j=await r.json();
+  return (j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'').trim()||'(empty reply)';
+}
+
+const KB={
+  surge:'Surge is flow reversal in the compressor when airflow drops too low for the pressure ratio.',
+  wastegate:'A wastegate bypasses exhaust around the turbine to regulate shaft speed and cap boost.',
+  intercooler:'An intercooler lowers compressed intake air temperature, raising density and reducing knock risk.',
+  knock:'Knock is uncontrolled end-gas detonation that spikes cylinder pressure.',
+  lag:'Turbo lag is the delay before exhaust energy accelerates the turbine to target boost.',
+  boost:'Boost is intake manifold gauge pressure above atmospheric.'
+};
+async function callDemo(id,mode,signal,onChunk){
+  const t=T(id);
+  let text='';
+  if(mode==='summary'){
+    const b=[];
+    t.msgs.filter(x=>x.role==='ai'&&!x.error&&!x.pending).forEach(x=>{
+      const s=x.text.replace(/^\[Demo mode[^\]]*\]\s*/,'').split(/(?<=[.!?])\s+/)[0];
+      if(s&&b.length<4)b.push('- '+clip(s,170));
+    });
+    descendants(id).filter(d=>d.summary).slice(0,2).forEach(d=>b.push('- Sub-branch "'+d.title+'": '+clip(d.summary.split('\n')[0].replace(/^- /,''),130)));
+    text=(b.join('\n')||'- No AI replies to summarise yet.')+'\nTakeaway: '+clip((b[0]||'Start a conversation in this branch first.').replace(/^- /,''),160);
+  }else{
+    const last=[...t.msgs].reverse().find(x=>x.role==='user');
+    const q=last?last.text:'';
+    const sel=t.anchor?t.anchor.text:null;
+    const low=(q+' '+(sel||'')).toLowerCase();
+    const hit=Object.keys(KB).filter(k=>low.includes(k)).map(k=>KB[k]);
+    text='[Demo mode — open AI settings to connect Google Gemini or an OpenAI-compatible model]\n\n';
+    if(sel&&t.msgs.filter(x=>x.role==='ai'&&!x.pending).length===0)text+='Regarding “'+sel+'” in the context of “'+T(t.parentId).title+'”: ';
+    text+=hit.length?hit.join(' '):'Here is a structured starting point for “'+clip(q,90)+'”: define the core mechanism first, check the key trade-offs, and test with one concrete example.';
+    text+='\n\nTip: Highlight any phrase in this reply to open a nested sub-branch, or click Summarise to bring findings back to the parent thread.';
+  }
+  if(onChunk){
+    const words=text.split(' ');
+    let out='';
+    for(let i=0;i<words.length;i++){
+      if(signal&&signal.aborted)throw new DOMException('Aborted','AbortError');
+      out+=(i?' ':'')+words[i];
+      onChunk(out);
+      await new Promise(r=>setTimeout(r,18));
+    }
+    return out;
+  }
+  await new Promise(r=>setTimeout(r,350));
+  return text;
+}
+
+async function runAIForThread(tid,pm){
+  const ctrl=new AbortController();
+  controllers[tid]=ctrl;
+  busy[tid]=true;
+  save();renderAll();
+  const onChunk=txt=>{pm.text=txt;updateStreamingDOM(tid,pm.id,txt)};
+  try{
+    let reply='';
+    if(AI.kind==='gemini'){
+      const {sys,turns}=buildConversationPayload(tid);
+      reply=await callGemini(sys,turns,ctrl.signal,onChunk);
+    }else if(AI.kind==='openai'){
+      const {sys,turns}=buildConversationPayload(tid);
+      reply=await callOpenAI(sys,turns,ctrl.signal,onChunk);
+    }else{
+      reply=await callDemo(tid,'chat',ctrl.signal,onChunk);
+    }
+    pm.text=reply;
+  }catch(e){
+    if(e&&e.name==='AbortError'){
+      pm.text=(pm.text?pm.text+'\n\n[Generation stopped]':'[Generation stopped]');
+    }else{
+      pm.text=(e&&e.message)?e.message:String(e||'Request failed. Check your connection and AI settings.');
+      pm.error=true;
+    }
+  }finally{
+    delete pm.pending;
+    delete busy[tid];
+    delete controllers[tid];
+    touchChat();save();renderAll();
+  }
+}
+
+function stopGeneration(tid){
+  if(controllers[tid])controllers[tid].abort();
+}
+
+/* ---------- attachments ---------- */
 async function filesToAtts(fileList){
   const out=[];
   for(const f of Array.from(fileList||[]).slice(0,3)){
-    if(f.size>4*1024*1024){toast(f.name+' is too large (max 4MB)');continue}
-    if(!/^image\//.test(f.type)&&f.type!=='application/pdf'){toast(f.name+' — only images or PDF are supported');continue}
-    try{const dataUrl=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});out.push({name:f.name,mime:f.type,dataUrl})}catch(e){toast('Could not read '+f.name)}
+    if(f.size>4*1024*1024){toast(f.name+' exceeds 4 MB limit');continue}
+    if(!/^image\//.test(f.type)&&f.type!=='application/pdf'){toast(f.name+' — only images and PDFs are supported');continue}
+    try{
+      const dataUrl=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+      out.push({name:f.name,mime:f.type,dataUrl});
+    }catch(_){toast('Could not read '+f.name)}
   }
   return out;
 }
-const pendingAtt={};
 function renderAttPrev(key,sel){
   const atts=pendingAtt[key]||[];const el=$(sel);if(!el)return;
-  el.replaceChildren(...atts.map((a,i)=>h('span',{class:'chip'},a.mime.startsWith('image/')?'🖼️ ':'📄 ',clip(a.name,16),h('button',{class:'btn sm ghost',style:'padding:0 4px',title:'Remove',onclick:()=>{atts.splice(i,1);renderAttPrev(key,sel)}},'✕'))));
+  el.replaceChildren(...atts.map((a,i)=>h('span',{class:'chip'},a.mime.startsWith('image/')?'IMG ':'PDF ',clip(a.name,18),h('button',{class:'btn sm ghost',style:'padding:0 4px',title:'Remove',onclick:()=>{atts.splice(i,1);renderAttPrev(key,sel)}},'✕'))));
 }
 function attChips(atts,compact){
-  return h('div',{class:'att-row'+(compact?' compact':'')},atts.map(a=>a.mime&&a.mime.startsWith('image/')?h('img',{src:a.dataUrl,class:'att-thumb',alt:a.name,title:a.name}):h('span',{class:'chip att-file',title:a.name},'📄 '+clip(a.name,18))));
+  return h('div',{class:'att-row'+(compact?' compact':'')},atts.map(a=>a.mime&&a.mime.startsWith('image/')?h('img',{src:a.dataUrl,class:'att-thumb',alt:a.name,title:a.name}):h('span',{class:'chip',title:a.name},'PDF · '+clip(a.name,20))));
 }
-async function copyText(s){try{await navigator.clipboard.writeText(s);toast('Copied')}catch(e){toast('Could not copy — select and copy manually')}}
-const KB={surge:'Surge is flow reversal in the compressor when airflow is too low for the pressure ratio.',wastegate:'A wastegate bypasses exhaust around the turbine to cap boost.',intercooler:'An intercooler cools compressed air, raising density and lowering knock risk.',knock:'Knock is uncontrolled combustion that raises cylinder pressure and can damage pistons.',lag:'Turbo lag is the delay before exhaust energy spins the turbine up to useful speed.',boost:'Boost is the pressure of intake air above atmospheric.'};
-function demoReply(id){
-  const t=T(id),last=[...t.msgs].reverse().find(x=>x.role==='user'),q=last?last.text:'';
-  const sel=t.anchor?t.anchor.text:null;const low=(q+' '+(sel||'')).toLowerCase();
-  const hit=Object.keys(KB).filter(k=>low.includes(k)).map(k=>KB[k]);
-  const top=t.parentId?path(id)[0].title:'this conversation';
-  let out='[Demo reply: connect Claude or Gemini in AI settings for real answers]\n\n';
-  if(sel&&t.msgs.filter(x=>x.role==='ai').length===0)out+='About “'+sel+'” in the context of the parent thread: ';
-  out+=hit.length?hit.join(' '):'Here is a focused take on “'+clip(q,90)+'”. Start from the definition, then the main trade-off, then one practical example.';
-  out+='\n\nThis branch has its own history ('+t.msgs.length+' messages so far) and stays linked to “'+(T(t.parentId||id).title)+'”. Use Summarise, then Send to parent, to bring the useful part back.';
-  return out;
-}
-/* ---------- actions ---------- */
-const busy={},drafts={};
+
+/* ---------- chat & branch actions ---------- */
 const DEPTH=['--d0','--d1','--d2','--d3','--d4'];
 const dcol=id=>'var('+DEPTH[Math.min(depthOf(id),4)]+')';
-const isPhone=()=>window.innerWidth<=820;
-function toast(msg){const e=$('#toast');e.textContent=msg;e.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hidden'),2400)}
+const isPhone=()=>window.innerWidth<=860;
+
+function toast(msg,action){
+  const e=$('#toast');
+  e.replaceChildren(h('span',null,msg));
+  if(action)e.append(h('button',{onclick:()=>{e.classList.add('hidden');action.fn()}},action.label));
+  e.classList.remove('hidden');
+  clearTimeout(toast.t);
+  toast.t=setTimeout(()=>e.classList.add('hidden'),action?5500:2600);
+}
+async function copyText(s){
+  try{await navigator.clipboard.writeText(s);toast('Copied to clipboard')}
+  catch(_){toast('Copy failed — select and copy manually')}
+}
+function createNewChat(){
+  const c=newChatObj('New chat');
+  S.chats[c.id]=c;
+  S.activeChatId=c.id;
+  S.ui.activeId=null;
+  S.ui.view='chat';
+  if(isPhone())S.ui.sbOpen=false;
+  save();renderAll();
+  setTimeout(()=>$('#mainInput').focus(),40);
+}
+function switchChat(cid){
+  if(!S.chats[cid])return;
+  S.activeChatId=cid;
+  S.ui.activeId=null;
+  editing=null;
+  mapT=null;
+  if(isPhone())S.ui.sbOpen=false;
+  save();renderAll();
+}
+function renameChat(cid,val){
+  val=(val||'').trim();
+  if(val&&S.chats[cid]){
+    S.chats[cid].title=val;
+    if(S.chats[cid].threads.main)S.chats[cid].threads.main.title=val;
+    touchChat();
+  }
+  renamingChatId=null;save();renderAll();
+}
+function deleteChat(cid){
+  const c=S.chats[cid];if(!c)return;
+  const branchCount=Object.keys(c.threads).length-1;
+  confirmDlg(
+    'Delete chat “'+c.title+'”?',
+    branchCount>0?`This permanently deletes the main chat and its ${branchCount} branch${branchCount>1?'es':''}.`:'This permanently deletes this conversation.',
+    'Delete chat',
+    ()=>{
+      delete S.chats[cid];
+      const rem=Object.keys(S.chats);
+      if(!rem.length){
+        const fresh=newChatObj('New chat');
+        S.chats[fresh.id]=fresh;
+        S.activeChatId=fresh.id;
+      }else if(S.activeChatId===cid){
+        S.activeChatId=rem.sort((a,b)=>(S.chats[b].updatedAt||0)-(S.chats[a].updatedAt||0))[0];
+      }
+      S.ui.activeId=null;mapT=null;save();renderAll();toast('Chat deleted');
+    }
+  );
+}
+function loadDemoChat(){
+  const {chat,firstBranchId}=buildDemoChat();
+  S.chats[chat.id]=chat;
+  S.activeChatId=chat.id;
+  S.ui.view='chat';
+  S.ui.activeId=isPhone()?null:firstBranchId;
+  if(isPhone())S.ui.sbOpen=false;
+  mapT=null;save();renderAll();toast('Added demo chat');
+}
+
 function openThread(id){
   const t=T(id);if(!t)return;
-  if(t.status!=='open'){t.status='open'}
-  let p=t.parentId;while(p){T(p).collapsed=false;p=T(p).parentId}
+  if(t.status!=='open')t.status='open';
+  let p=t.parentId;while(p&&T(p)){T(p).collapsed=false;p=T(p).parentId}
   if(id==='main'&&S.ui.view==='chat')S.ui.activeId=null;else S.ui.activeId=id;
   if(isPhone())S.ui.sbOpen=false;
   save();renderAll();
 }
 function closePanel(){S.ui.activeId=null;save();renderAll()}
-function minimize(id){const t=T(id);t.status='min';if(S.ui.activeId===id)S.ui.activeId=(t.parentId&&t.parentId!=='main')?t.parentId:null;save();renderAll();toast('Minimized. Reopen it from the strip above.')}
-function archive(id,on){const t=T(id);t.status=on?'arch':'open';if(on&&S.ui.activeId===id)S.ui.activeId=null;save();renderAll()}
-function rename(id,v){v=v.trim();if(v){T(id).title=v;save();renderAll()}}
+function minimize(id){
+  const t=T(id);t.status='min';
+  if(S.ui.activeId===id)S.ui.activeId=(t.parentId&&t.parentId!=='main')?t.parentId:null;
+  save();renderAll();toast('Minimized — reopen anytime from the strip above.');
+}
+function archive(id,on){
+  const t=T(id);t.status=on?'arch':'open';
+  if(on&&S.ui.activeId===id)S.ui.activeId=null;
+  save();renderAll();
+}
+function renameBranch(id,v){
+  v=v.trim();if(!v)return;
+  T(id).title=v;
+  if(id==='main')C().title=v;
+  touchChat();save();renderAll();
+}
 function toggleCollapse(id){T(id).collapsed=!T(id).collapsed;save();renderAll()}
-function setAllCollapsed(on){Object.values(S.threads).forEach(t=>{if(kids(t.id).length)t.collapsed=on});save();renderAll()}
+function setAllCollapsed(on){Object.values(threads()).forEach(t=>{if(kids(t.id).length)t.collapsed=on});save();renderAll()}
+
 async function createBranch(pid,sel,q){
   const t=newThread({parentId:pid,title:clip(sel.text.replace(/\s+/g,' '),34),anchor:sel});
-  S.threads[t.id]=t;T(pid).collapsed=false;openThread(t.id);
-  await send(t.id,q||('Explain “'+clip(sel.text.replace(/\s+/g,' '),120)+'” in the context of this conversation.'));
+  threads()[t.id]=t;
+  T(pid).collapsed=false;
+  touchChat();
+  openThread(t.id);
+  await send(t.id,q||('Explain “'+clip(sel.text.replace(/\s+/g,' '),140)+'” in the context of this conversation.'));
 }
-async function send(id,text,atts){
-  const t=T(id);text=(text||'').trim();atts=(atts||[]).slice();
-  if((!text&&!atts.length)||busy[id])return;
-  const um={id:uid('m'),role:'user',text:text||'(sent an attachment)',t:Date.now()};if(atts.length)um.atts=atts;
+
+async function send(tid,text,atts){
+  const t=T(tid);text=(text||'').trim();atts=(atts||[]).slice();
+  if((!text&&!atts.length)||busy[tid])return;
+  if(tid==='main'&&t.msgs.length===0&&C().title==='New chat'&&text){
+    const autoTitle=clip(text.replace(/\s+/g,' '),36);
+    C().title=autoTitle;t.title=autoTitle;
+  }
+  const um={id:uid('m'),role:'user',text:text||'(sent an attachment)',t:Date.now()};
+  if(atts.length)um.atts=atts;
   t.msgs.push(um);
-  const pm={id:uid('m'),role:'ai',text:'',pending:true,t:Date.now()};t.msgs.push(pm);
-  busy[id]=true;save();renderAll();
-  try{pm.text=await callAI(promptFor(id),id)}catch(e){pm.text='Could not get a reply. '+(e&&e.message?e.message:e);pm.error=true}
-  delete pm.pending;delete busy[id];save();renderAll();
+  const pm={id:uid('m'),role:'ai',text:'',pending:true,t:Date.now()};
+  t.msgs.push(pm);
+  await runAIForThread(tid,pm);
+}
+
+function branchesAnchoredToMsg(tid,msgIds){
+  const set=new Set(msgIds);
+  return kids(tid).filter(k=>k.anchor&&set.has(k.anchor.msgId));
 }
 function branchesAnchoredFrom(tid,fromIdx){
-  const t=T(tid);const ids=new Set(t.msgs.slice(fromIdx).map(m=>m.id));
-  return kids(tid).filter(k=>k.anchor&&ids.has(k.anchor.msgId));
+  return branchesAnchoredToMsg(tid,T(tid).msgs.slice(fromIdx).map(m=>m.id));
 }
-function confirmRegen(n,ok){
-  showModal(h('div',{class:'dlg',role:'dialog','aria-label':'Heads up'},h('h2',null,'Heads up'),
-    h('p',null,n+' branch'+(n>1?'es':'')+' here opened from text further down this chat. They stay in the sidebar and map, but will stop highlighting inline once that text is replaced.'),
-    h('div',{class:'row'},h('button',{class:'btn',onclick:hideModal},'Cancel'),h('button',{class:'btn primary',onclick:()=>{hideModal();ok()}},'Continue'))));
+function confirmAnchorNote(n,ok){
+  confirmDlg('Branches linked to this text',`${n} branch${n>1?'es':''} opened from text here or below. Those branches stay safe in the sidebar and map, but their inline highlight will detach.`,'Continue',ok);
 }
+
 async function regenerate(tid,aiMsgId){
   const t=T(tid);const idx=t.msgs.findIndex(m=>m.id===aiMsgId);
   if(idx<0||t.msgs[idx].role!=='ai'||busy[tid])return;
   const affected=branchesAnchoredFrom(tid,idx);
   const go=async()=>{
     t.msgs=t.msgs.slice(0,idx);
-    const pm={id:uid('m'),role:'ai',text:'',pending:true,t:Date.now()};t.msgs.push(pm);
-    busy[tid]=true;save();renderAll();
-    try{pm.text=await callAI(promptFor(tid),tid)}catch(e){pm.text='Could not get a reply. '+(e&&e.message?e.message:e);pm.error=true}
-    delete pm.pending;delete busy[tid];save();renderAll();
+    const pm={id:uid('m'),role:'ai',text:'',pending:true,t:Date.now()};
+    t.msgs.push(pm);
+    await runAIForThread(tid,pm);
   };
-  if(affected.length)confirmRegen(affected.length,go);else await go();
+  if(affected.length)confirmAnchorNote(affected.length,go);else await go();
 }
+
 function editMessage(tid,userMsgId,newText,newAtts){
   const t=T(tid);const idx=t.msgs.findIndex(m=>m.id===userMsgId);
   if(idx<0||busy[tid])return;
   const affected=branchesAnchoredFrom(tid,idx+1);
   const go=()=>{editing=null;t.msgs=t.msgs.slice(0,idx);send(tid,newText,newAtts)};
-  if(affected.length)confirmRegen(affected.length,go);else go();
+  if(affected.length)confirmAnchorNote(affected.length,go);else go();
 }
-let editing=null;
-function startEdit(tid,mid){editing={tid,mid};renderAll();setTimeout(()=>{const ta=document.querySelector('.edit-ta');if(ta){ta.focus();ta.selectionStart=ta.selectionEnd=ta.value.length}},0)}
+function startEdit(tid,mid){
+  editing={tid,mid};renderAll();
+  setTimeout(()=>{const ta=$('.edit-ta');if(ta){ta.focus();ta.selectionStart=ta.selectionEnd=ta.value.length}},0);
+}
 function cancelEdit(){editing=null;renderAll()}
 function saveEdit(tid,mid){
-  const ta=document.querySelector('.edit-ta');if(!ta)return;
-  const val=ta.value;const m=T(tid).msgs.find(x=>x.id===mid);
-  editMessage(tid,mid,val,m&&m.atts);
+  const ta=$('.edit-ta');if(!ta)return;
+  const m=T(tid).msgs.find(x=>x.id===mid);
+  editMessage(tid,mid,ta.value,m&&m.atts);
 }
+
+function deleteMessage(tid,mid){
+  if(busy[tid])return;
+  const t=T(tid);const idx=t.msgs.findIndex(m=>m.id===mid);
+  if(idx<0)return;
+  const msg=t.msgs[idx];
+  const nextIsPairedAI=msg.role==='user'&&t.msgs[idx+1]&&t.msgs[idx+1].role==='ai';
+  const ownBranches=branchesAnchoredToMsg(tid,[mid]);
+  const pairBranches=nextIsPairedAI?branchesAnchoredToMsg(tid,[mid,t.msgs[idx+1].id]):ownBranches;
+
+  const execDelete=(count)=>{
+    const removed=t.msgs.splice(idx,count);
+    touchChat();save();renderAll();
+    toast(count>1?'Prompt and reply deleted':'Message deleted',{
+      label:'Undo',
+      fn:()=>{
+        const cur=T(tid);
+        if(!cur)return;
+        cur.msgs.splice(Math.min(idx,cur.msgs.length),0,...removed);
+        touchChat();save();renderAll();
+      }
+    });
+  };
+
+  if(!nextIsPairedAI&&!ownBranches.length){
+    execDelete(1);
+    return;
+  }
+
+  const body=h('div',{class:'dlg',role:'dialog','aria-label':'Delete message'},
+    h('h2',null,msg.role==='user'?'Delete prompt?':'Delete message?'),
+    nextIsPairedAI?h('p',null,'This prompt has a reply right below it. You can delete just this prompt or delete the prompt together with its reply.'):null,
+    pairBranches.length?h('p',null,`${pairBranches.length} branch${pairBranches.length>1?'es are':' is'} anchored to this text. Deleting it keeps those branches in the sidebar and map, but removes the inline highlight.`):null,
+    h('div',{class:'row'},
+      h('button',{class:'btn',onclick:hideModal},'Cancel'),
+      nextIsPairedAI?h('button',{class:'btn',onclick:()=>{hideModal();execDelete(1)}},'Prompt only'):null,
+      h('button',{class:'btn primary',style:'background:var(--danger);border-color:var(--danger);color:#fff',onclick:()=>{hideModal();execDelete(nextIsPairedAI?2:1)}},nextIsPairedAI?'Delete prompt & reply':'Delete message')
+    )
+  );
+  showModal(body);
+}
+
 async function summarise(id){
-  const t=T(id);if(busy['s'+id])return;busy['s'+id]=true;renderAll();
+  const t=T(id);if(busy['s'+id])return;
+  busy['s'+id]=true;renderAll();
   const own=t.msgs.filter(x=>!x.pending&&!x.error).map(x=>(x.role==='user'?'User: ':'Assistant: ')+x.text).join('\n');
-  const sub=descendants(id).filter(d=>d.summary).map(d=>'Sub-branch "'+d.title+'": '+d.summary).join('\n');
-  const prompt='Summarise this side-branch discussion so the useful findings can be pasted back into the main conversation. Write 3 to 5 short bullet points that each start with "- ", then one line starting "Takeaway:". Plain text only.\n\nBranch "'+t.title+'"'+(t.anchor?' opened from the selection "'+t.anchor.text+'"':'')+':\n'+own+(sub?'\n\n'+sub:'');
-  try{t.summary=await callAI(prompt,id,'summary')}catch(e){toast('Summary failed. '+(e.message||e))}
-  delete busy['s'+id];save();renderAll();
+  const sub=descendants(id).filter(d=>d.summary).map(d=>`Sub-branch "${d.title}": ${d.summary}`).join('\n');
+  const sys='Summarise this side-branch discussion so the useful findings can be transferred back to the parent conversation. Write 3 to 5 concise bullet points starting with "- ", then one final line starting with "Takeaway:". Plain text only.';
+  const turns=[{role:'user',text:`Branch "${t.title}"`+(t.anchor?` (from "${t.anchor.text}")`:'')+`:\n${own}`+(sub?`\n\n${sub}`:''),atts:[]}];
+  try{
+    if(AI.kind==='gemini')t.summary=await callGemini(sys,turns);
+    else if(AI.kind==='openai')t.summary=await callOpenAI(sys,turns);
+    else t.summary=await callDemo(id,'summary');
+  }catch(e){toast('Summary failed: '+(e.message||e))}
+  delete busy['s'+id];touchChat();save();renderAll();
 }
+
 async function sendToParent(id,text){
   const t=T(id);if(!t.parentId)return;
   if(!text){if(!t.summary)await summarise(id);text=t.summary}
   if(!text)return;
   const par=T(t.parentId);
-  par.msgs.push({id:uid('m'),role:'finding',text:clip(text,900),fromBranch:id,t:Date.now()});
-  save();renderAll();toast('Sent to “'+par.title+'”');
+  par.msgs.push({id:uid('m'),role:'finding',text:clip(text,1200),fromBranch:id,t:Date.now()});
+  touchChat();save();renderAll();
+  toast('Sent to “'+par.title+'”');
   if(par.id==='main'&&S.ui.view==='chat'&&!isPhone())setTimeout(()=>{const e=$('#mainThread');e.scrollTop=e.scrollHeight},30);
 }
+
 function deleteBranch(id){
   const t=T(id),ds=descendants(id);
-  confirmDlg('Delete “'+t.title+'”?',ds.length?'This also deletes '+ds.length+' sub-branch'+(ds.length>1?'es':'')+'. Findings already sent to the parent stay in the parent chat.':'Findings already sent to the parent stay in the parent chat.',()=>{
-    const par=t.parentId;[t,...ds].forEach(x=>delete S.threads[x.id]);
-    if(S.ui.activeId&&!S.threads[S.ui.activeId])S.ui.activeId=par==='main'?null:par;
-    save();renderAll();
-  });
+  confirmDlg(
+    'Delete branch “'+t.title+'”?',
+    ds.length?`This also deletes ${ds.length} nested sub-branch${ds.length>1?'es':''}. Findings already sent to the parent stay intact.`:'Findings already sent to the parent chat stay intact.',
+    'Delete branch',
+    ()=>{
+      const par=t.parentId;
+      [t,...ds].forEach(x=>{if(controllers[x.id])controllers[x.id].abort();delete threads()[x.id]});
+      if(S.ui.activeId&&!T(S.ui.activeId))S.ui.activeId=par==='main'?null:par;
+      touchChat();save();renderAll();toast('Branch deleted');
+    }
+  );
 }
+
 function jumpToSource(id){
-  const t=T(id);if(!t.anchor)return;const par=t.parentId;
-  if(par==='main'){S.ui.view='chat'}else{S.ui.activeId=par}
+  const t=T(id);if(!t.anchor)return;
+  const par=t.parentId;
+  if(par==='main')S.ui.view='chat';else S.ui.activeId=par;
   save();renderAll();
-  setTimeout(()=>{const e=document.querySelector('.txt[data-tid="'+par+'"][data-mid="'+t.anchor.msgId+'"]');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});e.closest('.bub').animate([{boxShadow:'0 0 0 3px var(--mark-line)'},{boxShadow:'0 0 0 0 transparent'}],{duration:1600})}},60);
+  setTimeout(()=>{
+    const e=document.querySelector(`.txt[data-tid="${par}"][data-mid="${t.anchor.msgId}"]`);
+    if(e){
+      e.scrollIntoView({block:'center',behavior:'smooth'});
+      e.closest('.bub').animate([{boxShadow:'0 0 0 3px var(--mark-line)'},{boxShadow:'0 0 0 0 transparent'}],{duration:1600});
+    }
+  },60);
 }
-function demoSummary(id){
-  const t=T(id);const b=[];
-  t.msgs.filter(x=>x.role==='ai'&&!x.error&&!x.pending).forEach(x=>{const s=x.text.replace(/^\[Demo reply[^\]]*\]\s*/,'').split(/(?<=[.!?])\s+/)[0];if(s&&b.length<4)b.push('- '+clip(s,180))});
-  descendants(id).filter(d=>d.summary).slice(0,1).forEach(d=>b.push('- Sub-branch “'+d.title+'”: '+clip(d.summary.split('\n')[0].replace(/^- /,''),140)));
-  return (b.join('\n')||'- Nothing to summarise yet.')+'\nTakeaway: '+clip((b[0]||'').replace(/^- /,''),160);
-}
+
 /* ---------- dialogs ---------- */
 function showModal(node){const m=$('#modal');m.replaceChildren(node);m.classList.remove('hidden');m.onclick=e=>{if(e.target===m)hideModal()}}
 function hideModal(){$('#modal').classList.add('hidden')}
-function confirmDlg(title,body,ok){
-  showModal(h('div',{class:'dlg',role:'dialog','aria-label':title},h('h2',null,title),h('p',null,body),h('div',{class:'row'},h('button',{class:'btn',onclick:hideModal},'Cancel'),h('button',{class:'btn primary',onclick:()=>{hideModal();ok()}},'Delete'))));
+function confirmDlg(title,body,okLabel,ok){
+  showModal(h('div',{class:'dlg',role:'dialog','aria-label':title},
+    h('h2',null,title),h('p',null,body),
+    h('div',{class:'row'},
+      h('button',{class:'btn',onclick:hideModal},'Cancel'),
+      h('button',{class:'btn primary',style:'background:var(--danger);border-color:var(--danger);color:#fff',onclick:()=>{hideModal();ok()}},okLabel||'Confirm')
+    )
+  ));
 }
+
+function settingsDlg(){
+  const prov=h('select',{id:'setProv'},[
+    ['auto','Auto (uses Gemini or OpenAI key if saved, else Demo)'],
+    ['gemini','Google Gemini (direct API)'],
+    ['openai','OpenAI-compatible (OpenAI, OpenRouter, Groq, Ollama)'],
+    ['demo','Demo mode (offline)']
+  ].map(([v,l])=>h('option',{value:v},l)));
+  prov.value=S.settings.provider;
+
+  const gemKey=h('input',{type:'password',placeholder:'Paste Google AI Studio key (saved locally only)',value:localStorage.getItem(KEY_GEM)||'',autocomplete:'off'});
+  const gemMod=h('select',null,[
+    ['gemini-2.5-flash','gemini-2.5-flash (fast, free tier)'],
+    ['gemini-2.5-pro','gemini-2.5-pro (deep reasoning)'],
+    ['gemini-2.5-flash-lite','gemini-2.5-flash-lite (lightweight)'],
+    ['gemini-2.0-flash','gemini-2.0-flash'],
+    ['__custom__','Custom model ID…']
+  ].map(([v,l])=>h('option',{value:v},l)));
+  gemMod.value=GEM_MODELS.includes(S.settings.gemModel)?S.settings.gemModel:'__custom__';
+  const gemCustom=h('input',{type:'text',placeholder:'e.g. gemini-2.5-flash-preview-05-20',value:GEM_MODELS.includes(S.settings.gemModel)?(S.settings.gemCustomModel||''):S.settings.gemModel});
+  const gemCustomWrap=h('div',{class:gemMod.value==='__custom__'?'':'hidden'},h('label',null,'Custom Gemini model ID'),gemCustom);
+  gemMod.onchange=()=>gemCustomWrap.classList.toggle('hidden',gemMod.value!=='__custom__');
+
+  const oaiPreset=h('select',null,[
+    ['','Choose preset (optional)…'],
+    ['https://api.openai.com/v1|gpt-4o-mini','OpenAI (gpt-4o-mini)'],
+    ['https://openrouter.ai/api/v1|google/gemini-2.5-flash','OpenRouter'],
+    ['https://api.groq.com/openai/v1|llama-3.3-70b-versatile','Groq (Llama 3.3 70B)'],
+    ['http://localhost:11434/v1|llama3.2','Ollama (local localhost:11434)']
+  ].map(([v,l])=>h('option',{value:v},l)));
+  const oaiUrl=h('input',{type:'text',placeholder:'https://api.openai.com/v1',value:S.settings.oaiUrl||'https://api.openai.com/v1'});
+  const oaiKey=h('input',{type:'password',placeholder:'API key (leave blank for local Ollama)',value:localStorage.getItem(KEY_OAI)||'',autocomplete:'off'});
+  const oaiMod=h('input',{type:'text',placeholder:'gpt-4o-mini',value:S.settings.oaiModel||'gpt-4o-mini'});
+  oaiPreset.onchange=()=>{if(!oaiPreset.value)return;const [u,m]=oaiPreset.value.split('|');oaiUrl.value=u;oaiMod.value=m};
+
+  const gemBox=h('div',{class:'card-box'},
+    h('div',{class:'sec-lbl',style:'margin-bottom:4px'},'Google Gemini'),
+    h('label',null,'Gemini API key'),gemKey,
+    h('label',null,'Model'),gemMod,gemCustomWrap
+  );
+  const oaiBox=h('div',{class:'card-box'},
+    h('div',{class:'sec-lbl',style:'margin-bottom:4px'},'OpenAI-Compatible Endpoint'),
+    h('label',null,'Quick preset'),oaiPreset,
+    h('div',{class:'grid2'},
+      h('div',null,h('label',null,'Base URL'),oaiUrl),
+      h('div',null,h('label',null,'Model name'),oaiMod)
+    ),
+    h('label',null,'API key'),oaiKey
+  );
+
+  showModal(h('div',{class:'dlg',role:'dialog','aria-label':'AI settings'},
+    h('h2',null,'AI settings'),
+    h('p',null,'Branchwork sends native multi-turn history (ancestor path up to each branch point + attachments) directly from your browser. Keys stay in browser localStorage and are never included in exported JSON backups.'),
+    h('label',null,'Active provider'),prov,
+    gemBox,oaiBox,
+    h('div',{class:'row'},
+      h('button',{class:'btn',onclick:hideModal},'Cancel'),
+      h('button',{class:'btn primary',onclick:()=>{
+        S.settings.provider=prov.value;
+        S.settings.gemModel=gemMod.value;
+        S.settings.gemCustomModel=gemCustom.value.trim();
+        S.settings.oaiUrl=oaiUrl.value.trim()||'https://api.openai.com/v1';
+        S.settings.oaiModel=oaiMod.value.trim()||'gpt-4o-mini';
+        try{
+          localStorage.setItem(KEY_GEM,gemKey.value.trim());
+          localStorage.setItem(KEY_OAI,oaiKey.value.trim());
+        }catch(_){}
+        save();resolveAI();hideModal();renderAll();
+        toast('Saved · using '+AI.kind);
+      }},'Save settings')
+    )
+  ));
+}
+
+function backupDlg(){
+  const payload=JSON.stringify({version:2,exportedAt:new Date().toISOString(),chats:S.chats},null,2);
+  const fileInp=h('input',{type:'file',accept:'.json,application/json',class:'hidden'});
+  let importMode='merge';
+  const modeSel=h('select',{onchange:e=>importMode=e.target.value},
+    h('option',{value:'merge'},'Merge imported chats alongside existing chats'),
+    h('option',{value:'replace'},'Replace all current chats with backup')
+  );
+  fileInp.onchange=async e=>{
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    try{
+      const parsed=JSON.parse(await f.text());
+      importParsedData(parsed,importMode);
+      hideModal();
+    }catch(err){toast('Invalid JSON file: '+(err.message||err))}
+    e.target.value='';
+  };
+
+  showModal(h('div',{class:'dlg',role:'dialog','aria-label':'Backup and restore'},
+    h('h2',null,'Backup & Restore'),
+    h('p',null,'Export all saved chats and branch trees as JSON (API keys are automatically excluded), or import a previous v1/v2 backup.'),
+    h('div',{class:'card-box'},
+      h('div',{class:'sec-lbl',style:'margin-bottom:8px'},'Export'),
+      h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},
+        h('button',{class:'btn primary',onclick:()=>{
+          const blob=new Blob([payload],{type:'application/json'});
+          const a=h('a',{href:URL.createObjectURL(blob),download:`branchwork-backup-${new Date().toISOString().slice(0,10)}.json`});
+          a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+          toast('Downloaded backup JSON');
+        }},'Download .json file'),
+        h('button',{class:'btn',onclick:()=>copyText(payload)},'Copy JSON')
+      )
+    ),
+    h('div',{class:'card-box'},
+      h('div',{class:'sec-lbl',style:'margin-bottom:4px'},'Import'),
+      h('label',null,'Import mode'),modeSel,
+      h('div',{style:'margin-top:10px'},
+        fileInp,
+        h('button',{class:'btn',onclick:()=>fileInp.click()},'Choose .json file to import')
+      )
+    ),
+    h('div',{class:'row'},h('button',{class:'btn',onclick:hideModal},'Close'))
+  ));
+}
+
+function importParsedData(parsed,mode){
+  let incomingChats={};
+  if(parsed&&parsed.chats&&typeof parsed.chats==='object'){
+    incomingChats=parsed.chats;
+  }else if(parsed&&parsed.main&&parsed.main.msgs){
+    const cid=uid('c');
+    incomingChats[cid]={id:cid,title:parsed.main.title||'Imported Chat',updatedAt:Date.now(),threads:parsed};
+  }else if(parsed&&parsed.threads&&parsed.threads.main){
+    const cid=uid('c');
+    incomingChats[cid]={id:cid,title:parsed.threads.main.title||'Imported Chat',updatedAt:Date.now(),threads:parsed.threads};
+  }else{
+    throw new Error('Unrecognized Branchwork JSON format');
+  }
+  const entries=Object.values(incomingChats).filter(c=>c&&c.threads&&c.threads.main);
+  if(!entries.length)throw new Error('No valid chats found in file');
+  if(mode==='replace')S.chats={};
+  let lastId=null;
+  for(const c of entries){
+    const nid=S.chats[c.id]?uid('c'):c.id;
+    S.chats[nid]=Object.assign({},c,{id:nid,updatedAt:c.updatedAt||Date.now()});
+    lastId=nid;
+  }
+  if(lastId){S.activeChatId=lastId;S.ui.activeId=null;mapT=null}
+  save();renderAll();
+  toast(`Imported ${entries.length} chat${entries.length>1?'s':''}`);
+}
+
+function feasDlg(){
+  const rows=[
+    ['Standalone PWA (this app)','Own multi-chat UI calling Gemini & OpenAI-compatible APIs directly with full branching, mind map, and local storage.','Best core workspace on desktop & mobile. Does not sync into gemini.google.com history.'],
+    ['Browser Extension (Side Panel)','Runs alongside gemini.google.com, ChatGPT, or Claude. Captures highlighted phrases into a Branchwork side panel and pastes summaries back into the host input box.','Best way to overlay branching directly onto consumer Gemini web chats.'],
+    ['Hybrid (PWA + thin Extension)','Use the extension as a bridge on desktop browsers while keeping the same Branchwork UI and JSON/cloud storage across mobile & PC.','Recommended next step for cross-platform Gemini workflow.']
+  ];
+  showModal(h('div',{class:'dlg',role:'dialog','aria-label':'Sync & Architecture Notes'},
+    h('h2',null,'Gemini Integration & Sync Notes'),
+    h('table',null,
+      h('tr',null,h('th',null,'Approach'),h('th',null,'How it works'),h('th',null,'Trade-off')),
+      rows.map(r=>h('tr',null,h('td',null,h('strong',null,r[0])),h('td',null,r[1]),h('td',null,r[2])))
+    ),
+    h('p',{style:'margin-top:10px'},'Google does not expose a public two-way API to read or write consumer chats inside gemini.google.com. Because API calls are stateless, Branchwork gives you true unlimited branching here using your API key, while a companion Chrome/Brave Side Panel extension can bridge selections and summaries with gemini.google.com.'),
+    h('div',{class:'row'},h('button',{class:'btn primary',onclick:hideModal},'Close'))
+  ));
+}
+
 /* ---------- rendering ---------- */
 const lastCount={};
 function renderAll(){renderSidebar();renderTop();renderDock();renderMain();renderPanel();if(S.ui.view==='map')drawMap()}
+
 function renderTop(){
-  $('#mainTitle').textContent=T('main').title;
-  $('#vChat').classList.toggle('on',S.ui.view==='chat');$('#vMap').classList.toggle('on',S.ui.view==='map');
+  $('#mainTitle').textContent=C().title||'Main chat';
+  $('#vChat').classList.toggle('on',S.ui.view==='chat');
+  $('#vMap').classList.toggle('on',S.ui.view==='map');
   const sb=$('#sidebar');
-  if(isPhone()){sb.classList.toggle('open',!!S.ui.sbOpen);sb.classList.remove('collapsed');$('#scrim').classList.toggle('on',!!S.ui.sbOpen)}
-  else{sb.classList.remove('open');sb.classList.toggle('collapsed',!S.ui.sb);$('#scrim').classList.remove('on')}
+  if(isPhone()){
+    sb.classList.toggle('open',!!S.ui.sbOpen);sb.classList.remove('collapsed');
+    $('#scrim').classList.toggle('on',!!S.ui.sbOpen);
+  }else{
+    sb.classList.remove('open');sb.classList.toggle('collapsed',!S.ui.sb);
+    $('#scrim').classList.remove('on');
+  }
   $('#showArch').checked=!!S.ui.showArch;
+  updateAIBadge();
 }
+
 function renderDock(){
-  const d=$('#dock');const mins=Object.values(S.threads).filter(t=>t.status==='min');
-  d.classList.toggle('hidden',!mins.length);if(!mins.length)return;
-  d.replaceChildren(h('span',{class:'lbl'},'Minimized'),...mins.map(t=>h('button',{class:'chip',onclick:()=>openThread(t.id)},h('i',{class:'t-dot',style:'background:'+dcol(t.id)}),clip(t.title,28),h('span',{class:'t-meta'},'reopen'))));
+  const d=$('#dock');
+  const mins=Object.values(threads()).filter(t=>t.status==='min');
+  d.classList.toggle('hidden',!mins.length);
+  if(!mins.length)return;
+  d.replaceChildren(
+    h('span',{class:'lbl'},'Minimized'),
+    ...mins.map(t=>h('button',{class:'chip',onclick:()=>openThread(t.id)},h('i',{class:'t-dot',style:'background:'+dcol(t.id)}),clip(t.title,28),h('span',{class:'t-meta'},'reopen')))
+  );
 }
+
 function renderSidebar(){
+  const cl=$('#chatList');
+  const q=chatQuery.trim().toLowerCase();
+  const list=Object.values(S.chats)
+    .filter(c=>!q||(c.title||'').toLowerCase().includes(q))
+    .sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+
+  cl.replaceChildren(...list.map(c=>{
+    const isAct=c.id===S.activeChatId;
+    const bCount=Math.max(0,Object.keys(c.threads).length-1);
+    if(renamingChatId===c.id){
+      const inp=h('input',{class:'inline-ren',type:'text',value:c.title});
+      inp.addEventListener('keydown',e=>{
+        if(e.key==='Enter'){e.preventDefault();renameChat(c.id,inp.value)}
+        if(e.key==='Escape'){renamingChatId=null;renderSidebar()}
+      });
+      inp.addEventListener('blur',()=>renameChat(c.id,inp.value));
+      setTimeout(()=>{inp.focus();inp.select()},0);
+      return h('div',{class:'c-row active'},inp);
+    }
+    return h('div',{class:'c-row'+(isAct?' active':''),role:'option','aria-selected':String(isAct),onclick:()=>switchChat(c.id)},
+      h('span',{class:'c-title',title:c.title},c.title||'Untitled'),
+      bCount?h('span',{class:'c-count',title:bCount+' branches'},String(bCount)):null,
+      h('div',{class:'c-acts'},
+        h('button',{class:'btn ghost sm icon-only',title:'Rename chat','aria-label':'Rename chat',onclick:e=>{e.stopPropagation();renamingChatId=c.id;renderSidebar()}},svgIco(ICONS.edit)),
+        h('button',{class:'btn ghost sm icon-only danger',title:'Delete chat','aria-label':'Delete chat',onclick:e=>{e.stopPropagation();deleteChat(c.id)}},svgIco(ICONS.trash))
+      )
+    );
+  }));
+
   const tree=$('#tree');const st=tree.scrollTop;
   function node(t){
     const ks=kids(t.id).filter(k=>S.ui.showArch||k.status!=='arch');
@@ -527,25 +1350,31 @@ function renderSidebar(){
     const row=h('div',{class:'t-row'+(act?' active':'')+(t.status==='min'?' min':''),role:'treeitem','aria-expanded':ks.length?String(!t.collapsed):null,onclick:()=>openThread(t.id)},
       ks.length?h('button',{class:'t-tw','aria-label':t.collapsed?'Expand':'Collapse',onclick:e=>{e.stopPropagation();toggleCollapse(t.id)}},t.collapsed?'▸':'▾'):h('span',{class:'t-tw'}),
       h('i',{class:'t-dot',style:'background:'+dcol(t.id)}),
-      h('span',{class:'t-title',title:t.title},t.title),
-      t.status==='min'?h('span',{class:'tag'},'min'):null,t.status==='arch'?h('span',{class:'tag'},'arch'):null,
-      ks.length?h('span',{class:'t-meta'},String(countAll(t.id))):null);
+      h('span',{class:'t-title',title:t.title},t.id==='main'?'Main chat':t.title),
+      t.status==='min'?h('span',{class:'tag'},'min'):null,
+      t.status==='arch'?h('span',{class:'tag'},'arch'):null,
+      ks.length?h('span',{class:'t-meta'},String(countAll(t.id))):null
+    );
     const w=h('div',null,row);
     if(ks.length&&!t.collapsed)w.append(h('div',{class:'t-kids'},ks.map(node)));
     return w;
   }
-  tree.replaceChildren(node(T('main')));tree.scrollTop=st;
+  tree.replaceChildren(node(T('main')));
+  tree.scrollTop=st;
 }
-/* message with inline anchors */
+
 function msgBody(t,m){
-  const list=kids(t.id).filter(b=>b.anchor.msgId===m.id&&(b.status!=='arch'||S.ui.showArch)).sort((a,b)=>a.anchor.start-b.anchor.start);
+  const list=kids(t.id).filter(b=>b.anchor&&b.anchor.msgId===m.id&&(b.status!=='arch'||S.ui.showArch)).sort((a,b)=>a.anchor.start-b.anchor.start);
   const inline=[],extra=[];let end=0;
   for(const b of list){
     if(b.anchor.whole){extra.push(b);continue}
-    const g=inline.find(x=>x.s===b.anchor.start&&x.e===b.anchor.end);if(g){g.bs.push(b);continue}
-    if(b.anchor.start>=end){inline.push({s:b.anchor.start,e:b.anchor.end,bs:[b]});end=b.anchor.end}else extra.push(b);
+    const g=inline.find(x=>x.s===b.anchor.start&&x.e===b.anchor.end);
+    if(g){g.bs.push(b);continue}
+    if(b.anchor.start>=end&&b.anchor.end<=m.text.length){inline.push({s:b.anchor.start,e:b.anchor.end,bs:[b]});end=b.anchor.end}
+    else extra.push(b);
   }
-  const el=h('div',{class:'txt','data-tid':t.id,'data-mid':m.id});let pos=0;
+  const el=h('div',{class:'txt','data-tid':t.id,'data-mid':m.id});
+  let pos=0;
   for(const g of inline){
     if(g.s>pos)el.append(m.text.slice(pos,g.s));
     const first=g.bs[0];
@@ -555,137 +1384,289 @@ function msgBody(t,m){
   if(pos<m.text.length)el.append(m.text.slice(pos));
   return {el,extra};
 }
+
 function renderMsg(t,m){
-  const wrap=h('div',{class:'msg '+m.role});
+  const wrap=h('div',{class:'msg '+m.role+(m.error?' has-err':'')});
   if(m.role==='user'){
     if(editing&&editing.tid===t.id&&editing.mid===m.id){
-      const ta=h('textarea',{class:'edit-ta',rows:'2'});ta.value=m.text;
+      const ta=h('textarea',{class:'edit-ta',rows:'3'});ta.value=m.text;
       ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();saveEdit(t.id,m.id)}if(e.key==='Escape')cancelEdit()});
       const editBub=h('div',{class:'bub edit-bub'},ta,m.atts&&m.atts.length?attChips(m.atts,true):null,
-        h('div',{style:'display:flex;justify-content:flex-end;gap:6px;margin-top:6px'},h('button',{class:'btn sm',onclick:cancelEdit},'Cancel'),h('button',{class:'btn sm primary',onclick:()=>saveEdit(t.id,m.id)},'Save & resend')));
-      wrap.append(h('div',{class:'who'},'You'),editBub);
+        h('div',{style:'display:flex;justify-content:flex-end;gap:6px;margin-top:8px'},
+          h('button',{class:'btn sm',onclick:cancelEdit},'Cancel'),
+          h('button',{class:'btn sm primary',onclick:()=>saveEdit(t.id,m.id)},'Save & resend')
+        )
+      );
+      wrap.append(h('div',{class:'msg-head'},h('span',{class:'who'},'You')),editBub);
       return wrap;
     }
     const bub=h('div',{class:'bub'},msgBody(t,m).el);
     if(m.atts&&m.atts.length)bub.append(attChips(m.atts,true));
-    wrap.append(h('div',{class:'who'},'You'),bub,h('div',{class:'msg-actions'},h('button',{class:'btn sm ghost',onclick:()=>startEdit(t.id,m.id)},'Edit')));
+    wrap.append(
+      h('div',{class:'msg-head'},h('span',{class:'who'},'You')),
+      bub,
+      h('div',{class:'msg-actions'},
+        h('button',{class:'btn sm ghost',disabled:!!busy[t.id],onclick:()=>startEdit(t.id,m.id)},svgIco(ICONS.edit),'Edit'),
+        h('button',{class:'btn sm ghost',onclick:()=>copyText(m.text)},svgIco(ICONS.copy),'Copy'),
+        h('button',{class:'btn sm ghost danger',disabled:!!busy[t.id],onclick:()=>deleteMessage(t.id,m.id)},svgIco(ICONS.trash),'Delete')
+      )
+    );
     return wrap;
   }
-  const who=m.role==='finding'?'Finding from branch':(AI.kind==='gemini'?'Gemini':AI.kind==='claude'?'Claude':'Assistant');
-  wrap.append(h('div',{class:'who'},who));
-  if(m.pending){wrap.append(h('div',{class:'bub'},h('div',{class:'txt typing'},'Thinking…')));return wrap}
-  const {el,extra}=msgBody(t,m);
-  const bub=h('div',{class:'bub'},m.error?h('div',{class:'err'},el):el);
-  if(m.role==='finding'){const b=T(m.fromBranch);bub.append(b?h('div',{class:'finding-link'},h('button',{class:'btn sm',onclick:()=>openThread(b.id)},'Open “'+clip(b.title,30)+'”')):h('div',{class:'finding-link t-meta'},'Source branch was deleted'))}
-  wrap.append(bub);
-  if(extra.length)wrap.append(h('div',{class:'msg-actions',style:'opacity:1;flex-wrap:wrap'},extra.map(b=>h('button',{class:'chip',onclick:()=>openThread(b.id)},h('i',{class:'t-dot',style:'background:'+dcol(b.id)}),clip(b.title,26)))));
-  if(!m.error){
-    const acts=h('div',{class:'msg-actions'});
-    if(m.role==='ai'){
-      acts.append(h('button',{class:'btn sm ghost',title:'Ask again',onclick:()=>regenerate(t.id,m.id)},'↻ Regenerate'));
-      acts.append(h('button',{class:'btn sm ghost',title:'Copy text',onclick:()=>copyText(m.text)},'Copy'));
-    }
-    acts.append(h('button',{class:'btn sm ghost',onclick:()=>createBranch(t.id,{msgId:m.id,start:0,end:m.text.length,text:clip(m.text.replace(/\s+/g,' '),90),whole:true},'')},'Branch from this message'));
-    if(t.parentId&&m.role==='ai')acts.append(h('button',{class:'btn sm ghost',onclick:()=>sendToParent(t.id,m.text)},'Pin to parent'));
-    wrap.append(acts);
+
+  const who=m.role==='finding'?'Transferred finding':(AI.kind==='gemini'?'Gemini':AI.kind==='openai'?'Assistant':'Demo AI');
+  wrap.append(h('div',{class:'msg-head'},h('span',{class:'who'},who)));
+
+  if(m.pending){
+    const txtEl=h('div',{class:'txt'+(m.text?'':' typing'),'data-tid':t.id,'data-mid':m.id},m.text||h('span',{class:'typing'},h('i',{class:'pulse'}),'Thinking…'));
+    wrap.append(h('div',{class:'bub'},txtEl));
+    return wrap;
   }
+
+  const {el,extra}=msgBody(t,m);
+  if(m.error){
+    const bub=h('div',{class:'bub'},
+      h('div',{class:'err-box'},el),
+      h('div',{class:'err-acts'},
+        h('button',{class:'btn sm primary',disabled:!!busy[t.id],onclick:()=>regenerate(t.id,m.id)},svgIco(ICONS.retry),'Retry'),
+        h('button',{class:'btn sm',onclick:settingsDlg},svgIco(ICONS.gear),'Open AI settings'),
+        h('button',{class:'btn sm ghost danger',disabled:!!busy[t.id],onclick:()=>deleteMessage(t.id,m.id)},svgIco(ICONS.trash),'Delete')
+      )
+    );
+    wrap.append(bub);
+    return wrap;
+  }
+
+  const bub=h('div',{class:'bub'},el);
+  if(m.role==='finding'){
+    const b=T(m.fromBranch);
+    bub.append(b
+      ?h('div',{class:'finding-link'},h('button',{class:'btn sm',onclick:()=>openThread(b.id)},svgIco(ICONS.branch),'Open “'+clip(b.title,30)+'”'))
+      :h('div',{class:'finding-link t-meta'},'Source branch was deleted')
+    );
+  }
+  wrap.append(bub);
+
+  if(extra.length){
+    wrap.append(h('div',{class:'msg-actions',style:'opacity:1'},extra.map(b=>h('button',{class:'chip',onclick:()=>openThread(b.id)},h('i',{class:'t-dot',style:'background:'+dcol(b.id)}),clip(b.title,26)))));
+  }
+
+  const acts=h('div',{class:'msg-actions'});
+  if(m.role==='ai'){
+    acts.append(h('button',{class:'btn sm ghost',disabled:!!busy[t.id],onclick:()=>regenerate(t.id,m.id)},svgIco(ICONS.retry),'Regenerate'));
+    acts.append(h('button',{class:'btn sm ghost',onclick:()=>copyText(m.text)},svgIco(ICONS.copy),'Copy'));
+  }
+  acts.append(h('button',{class:'btn sm ghost',onclick:()=>createBranch(t.id,{msgId:m.id,start:0,end:m.text.length,text:clip(m.text.replace(/\s+/g,' '),90),whole:true},'')},svgIco(ICONS.branch),'Branch'));
+  if(t.parentId&&m.role==='ai'){
+    acts.append(h('button',{class:'btn sm ghost',onclick:()=>sendToParent(t.id,m.text)},svgIco(ICONS.pin),'Pin to parent'));
+  }
+  acts.append(h('button',{class:'btn sm ghost danger',disabled:!!busy[t.id],onclick:()=>deleteMessage(t.id,m.id)},svgIco(ICONS.trash),'Delete'));
+  wrap.append(acts);
   return wrap;
 }
-function fillThread(box,scroller,t,st0){
-  const st=st0!==undefined?st0:scroller.scrollTop,prev=lastCount[t.id+scroller.id];
-  box.replaceChildren(...t.msgs.map(m=>renderMsg(t,m)));
-  if(prev===undefined||t.msgs.length!==prev)scroller.scrollTop=scroller.scrollHeight;else scroller.scrollTop=st;
-  lastCount[t.id+scroller.id]=t.msgs.length;
+
+function renderEmptyMain(){
+  const prompts=[
+    'Explain how regenerative braking works in hybrid vehicles',
+    'Compare PID vs MPC controllers for quadcopter stabilization',
+    'Walk me through FEA mesh convergence analysis'
+  ];
+  return h('div',{class:'empty-state'},
+    h('div',{class:'brand-mark',style:'margin:0 auto;width:40px;height:40px;border-radius:12px'},svgIco(ICONS.branch,'ico')),
+    h('h2',null,'Start a branching conversation'),
+    h('p',null,'Ask anything below. Whenever a term or idea sparks a tangent, highlight it to spin off a focused sub-thread without losing your place.'),
+    h('div',{class:'starter-grid'},prompts.map(q=>h('button',{class:'chip',onclick:()=>send('main',q)},clip(q,46))))
+  );
 }
+
+function fillThread(box,scroller,t,st0){
+  const key=C().id+':'+t.id+':'+scroller.id;
+  const st=st0!==undefined?st0:scroller.scrollTop;
+  const prev=lastCount[key];
+  if(!t.msgs.length&&t.id==='main'){
+    box.replaceChildren(renderEmptyMain());
+  }else{
+    box.replaceChildren(...t.msgs.map(m=>renderMsg(t,m)));
+  }
+  if(prev===undefined||t.msgs.length!==prev)scroller.scrollTop=scroller.scrollHeight;
+  else scroller.scrollTop=st;
+  lastCount[key]=t.msgs.length;
+}
+
 function renderMain(){
   const chat=S.ui.view==='chat';
-  $('#chatView').style.display=chat?'flex':'none';$('#mapView').classList.toggle('hidden',chat);
+  $('#chatView').style.display=chat?'flex':'none';
+  $('#mapView').classList.toggle('hidden',chat);
   if(chat)fillThread($('#mainMsgs'),$('#mainThread'),T('main'));
-  $('#mainSend').disabled=!!busy.main;
+  const sb=$('#mainSend');
+  if(busy.main){
+    sb.className='btn warn';
+    sb.replaceChildren(svgIco(ICONS.stop),'Stop');
+    sb.onclick=()=>stopGeneration('main');
+  }else{
+    sb.className='btn primary';
+    sb.textContent='Send';
+    sb.onclick=sendMain;
+  }
 }
+
 function renderPanel(){
   const p=$('#panel');const id=S.ui.activeId;
-  const oldSc=p.querySelector('#pThread');const oldTop=oldSc&&p.dataset.tid===S.ui.activeId?oldSc.scrollTop:undefined;
-  const prevTa=p.querySelector('textarea');
-  if(prevTa&&p.dataset.tid)drafts[p.dataset.tid]=prevTa.value;
+  const oldSc=p.querySelector('#pThread');
+  const oldTop=oldSc&&p.dataset.tid===id&&p.dataset.cid===S.activeChatId?oldSc.scrollTop:undefined;
+  const prevTa=p.querySelector('#pInput');
+  if(prevTa&&p.dataset.tid)drafts[p.dataset.cid+':'+p.dataset.tid]=prevTa.value;
   const hadFocus=prevTa&&document.activeElement===prevTa;
-  if(!id||!T(id)||(id==='main'&&S.ui.view==='chat')){p.classList.add('hidden');p.dataset.tid='';p.replaceChildren();return}
-  const t=T(id);p.classList.remove('hidden');p.dataset.tid=id;
+
+  if(!id||!T(id)||(id==='main'&&S.ui.view==='chat')){
+    p.classList.add('hidden');p.dataset.tid='';p.replaceChildren();return;
+  }
+  const t=T(id);
+  p.classList.remove('hidden');p.dataset.tid=id;p.dataset.cid=S.activeChatId;
+
   const pth=path(id);
-  const crumbs=h('div',{class:'crumbs'},pth.slice(0,-1).flatMap(x=>[h('button',{onclick:()=>openThread(x.id)},x.id==='main'?'Main chat':clip(x.title,22)),'›']),h('span',null,t.id==='main'?'Main chat':'This branch'));
-  const title=h('input',{type:'text',value:t.title,'aria-label':'Branch name',onchange:e=>rename(id,e.target.value)});
+  const crumbs=h('div',{class:'crumbs'},
+    pth.slice(0,-1).flatMap(x=>[h('button',{onclick:()=>openThread(x.id)},x.id==='main'?'Main chat':clip(x.title,22)),'›']),
+    h('span',null,t.id==='main'?'Main chat':'Current')
+  );
+  const title=h('input',{type:'text',value:t.title,'aria-label':'Branch name',onchange:e=>renameBranch(id,e.target.value)});
   const acts=h('div',{class:'p-acts'});
   if(t.parentId){
-    acts.append(h('button',{class:'btn sm',disabled:!!busy['s'+id],onclick:()=>summarise(id)},busy['s'+id]?'Summarising…':(t.summary?'Re-summarise':'Summarise')),
+    acts.append(
+      h('button',{class:'btn sm',disabled:!!busy['s'+id],onclick:()=>summarise(id)},busy['s'+id]?'Summarising…':(t.summary?'Re-summarise':'Summarise')),
       h('button',{class:'btn sm primary',onclick:()=>sendToParent(id)},'Send to '+(t.parentId==='main'?'main chat':'parent')),
       h('button',{class:'btn sm',onclick:()=>minimize(id)},'Minimize'),
       t.status==='arch'?h('button',{class:'btn sm',onclick:()=>archive(id,false)},'Restore'):h('button',{class:'btn sm',onclick:()=>archive(id,true)},'Archive'),
-      h('button',{class:'btn sm danger',onclick:()=>deleteBranch(id)},'Delete'));
+      h('button',{class:'btn sm danger',onclick:()=>deleteBranch(id)},'Delete')
+    );
   }
   const closeBtn=h('button',{class:'btn ghost sm',onclick:closePanel,'aria-label':'Close panel'},isPhone()?'← Back':'✕');
-  const head=h('div',{class:'p-head'},h('div',{style:'display:flex;justify-content:space-between;gap:8px;align-items:center'},crumbs,closeBtn),h('div',{class:'p-title'},h('i',{class:'t-dot',style:'background:'+dcol(id)}),title),acts);
+  const head=h('div',{class:'p-head'},
+    h('div',{style:'display:flex;justify-content:space-between;gap:8px;align-items:center'},crumbs,closeBtn),
+    h('div',{class:'p-title'},h('i',{class:'t-dot',style:'background:'+dcol(id)}),title),
+    acts
+  );
   const sk=kids(id).filter(k=>k.status!=='arch'||S.ui.showArch);
-  if(sk.length)head.append(h('div',{class:'p-acts'},h('span',{class:'t-meta',style:'align-self:center'},'Sub-branches'),sk.map(k=>h('button',{class:'chip',onclick:()=>openThread(k.id)},h('i',{class:'t-dot',style:'background:'+dcol(k.id)}),clip(k.title,24)))));
-  const scroller=h('div',{class:'thread',id:'pThread'});const box=h('div',{class:'thread-in'});scroller.append(box);
+  if(sk.length){
+    head.append(h('div',{class:'p-acts'},
+      h('span',{class:'t-meta'},'Sub-branches'),
+      sk.map(k=>h('button',{class:'chip',onclick:()=>openThread(k.id)},h('i',{class:'t-dot',style:'background:'+dcol(k.id)}),clip(k.title,24)))
+    ));
+  }
+
+  const scroller=h('div',{class:'thread',id:'pThread'});
+  const box=h('div',{class:'thread-in'});
+  scroller.append(box);
+
   const top=[];
-  if(t.anchor)top.push(h('div',{class:'quote'},h('small',null,t.anchor.whole?'Branched from a message':'Branched from the selection'),'“'+clip(t.anchor.text,220)+'”',h('div',null,h('button',{class:'btn sm ghost',style:'margin-top:4px',onclick:()=>jumpToSource(id)},'Jump to source'))));
-  if(t.summary)top.push(h('div',{class:'summary'},h('h4',null,'Summary',h('button',{class:'btn sm ghost',onclick:()=>{t.summary='';save();renderAll()}},'Clear')),h('div',{class:'txt'},t.summary)));
-  const ta=h('textarea',{rows:'1',placeholder:t.parentId?'Continue this branch':'Message',id:'pInput','aria-label':'Message'});
-  ta.value=drafts[id]||'';
-  const go=()=>{const v=ta.value;const atts=pendingAtt[id]||[];ta.value='';drafts[id]='';pendingAtt[id]=[];send(id,v,atts)};
+  if(t.anchor){
+    top.push(h('div',{class:'quote'},
+      h('small',null,t.anchor.whole?'Branched from message':'Branched from selection'),
+      '“'+clip(t.anchor.text,220)+'”',
+      h('div',null,h('button',{class:'btn sm ghost',style:'margin-top:4px',onclick:()=>jumpToSource(id)},'Jump to source'))
+    ));
+  }
+  if(t.summary){
+    top.push(h('div',{class:'summary'},
+      h('h4',null,'Summary',h('button',{class:'btn sm ghost',onclick:()=>{t.summary='';save();renderAll()}},'Clear')),
+      h('div',{class:'txt'},t.summary)
+    ));
+  }
+
+  const dKey=S.activeChatId+':'+id;
+  const ta=h('textarea',{rows:'1',placeholder:t.parentId?'Continue this branch…':'Message…',id:'pInput','aria-label':'Branch message'});
+  ta.value=drafts[dKey]||'';
+  const go=()=>{
+    const v=ta.value;const atts=pendingAtt[dKey]||[];
+    ta.value='';drafts[dKey]='';pendingAtt[dKey]=[];
+    send(id,v,atts);
+  };
   ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}});
-  const fileInp=h('input',{type:'file',accept:'image/*,application/pdf',multiple:true,class:'hidden',onchange:async e=>{const add=await filesToAtts(e.target.files);pendingAtt[id]=(pendingAtt[id]||[]).concat(add);e.target.value='';renderPanel()}});
-  const attBtn=h('button',{class:'btn ghost sm att-btn',type:'button',title:'Attach image or PDF','aria-label':'Attach image or PDF',onclick:()=>fileInp.click()},'\u{1F4CE}');
+
+  const fileInp=h('input',{type:'file',accept:'image/*,application/pdf',multiple:true,class:'hidden',onchange:async e=>{
+    const add=await filesToAtts(e.target.files);
+    pendingAtt[dKey]=(pendingAtt[dKey]||[]).concat(add);
+    e.target.value='';renderPanel();
+  }});
+  const attBtn=h('button',{class:'btn ghost sm icon-only',type:'button',title:'Attach image or PDF','aria-label':'Attach image or PDF',onclick:()=>fileInp.click()},svgIco(ICONS.paperclip,'ico'));
   const attPrev=h('div',{class:'att-preview'});
-  (pendingAtt[id]||[]).forEach((a,i)=>attPrev.append(h('span',{class:'chip'},a.mime.startsWith('image/')?'🖼️ ':'📄 ',clip(a.name,16),h('button',{class:'btn sm ghost',style:'padding:0 4px',title:'Remove',onclick:()=>{pendingAtt[id].splice(i,1);renderPanel()}},'✕'))));
-  const comp=h('div',{class:'composer'},attPrev,h('div',{class:'comp-in'},attBtn,fileInp,ta,h('button',{class:'btn primary',disabled:!!busy[id],onclick:go},'Send')),h('div',{class:'hint'},'Select text here to open a nested sub-branch, or attach a photo/PDF.'));
+  (pendingAtt[dKey]||[]).forEach((a,i)=>attPrev.append(h('span',{class:'chip'},a.mime.startsWith('image/')?'IMG ':'PDF ',clip(a.name,18),h('button',{class:'btn sm ghost',style:'padding:0 4px',onclick:()=>{pendingAtt[dKey].splice(i,1);renderPanel()}},'✕'))));
+
+  const sendBtn=busy[id]
+    ?h('button',{class:'btn warn',onclick:()=>stopGeneration(id)},svgIco(ICONS.stop),'Stop')
+    :h('button',{class:'btn primary',onclick:go},'Send');
+
+  const comp=h('div',{class:'composer'},attPrev,h('div',{class:'comp-in'},attBtn,fileInp,ta,sendBtn),h('div',{class:'hint'},h('span',null,'Highlight text here to open a nested sub-branch.')));
   p.replaceChildren(head,...top,scroller,comp);
   fillThread(box,scroller,t,oldTop);
   if(hadFocus)ta.focus();
 }
-/* ---------- map ---------- */
-let mapT=null;const NW=190,NH=46,GX=250,GY=62,NS='http://www.w3.org/2000/svg';
+
+/* ---------- interactive SVG mind map ---------- */
+let mapT=null;
+const NW=196,NH=48,GX=256,GY=64,NS='http://www.w3.org/2000/svg';
 const se=(n,a,...k)=>{const e=document.createElementNS(NS,n);for(const x in(a||{}))if(a[x]!=null)e.setAttribute(x,a[x]);for(const c of k.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e};
+
 function layout(){
   const nodes=[],edges=[];let row=0;
   (function w(t,d){
     const ks=kids(t.id).filter(k=>S.ui.showArch||k.status!=='arch');
     const showKids=ks.length&&!t.collapsed;let y;
-    if(!showKids){y=row*GY;row++}else{const ys=ks.map(k=>w(k,d+1));y=(ys[0]+ys[ys.length-1])/2;ks.forEach(k=>edges.push([t.id,k.id]))}
+    if(!showKids){y=row*GY;row++}
+    else{const ys=ks.map(k=>w(k,d+1));y=(ys[0]+ys[ys.length-1])/2;ks.forEach(k=>edges.push([t.id,k.id]))}
     nodes.push({t,d,y,ks:ks.length});return y;
   })(T('main'),0);
   const pos={};nodes.forEach(n=>pos[n.t.id]=n);return {nodes,edges,pos};
 }
 function drawMap(){
   const g=$('#mapG');const L=layout();g.replaceChildren();
-  L.edges.forEach(([a,b])=>{const A=L.pos[a],B=L.pos[b];const x1=A.d*GX+NW,y1=A.y+NH/2,x2=B.d*GX,y2=B.y+NH/2,mx=(x1+x2)/2;g.append(se('path',{class:'edge',d:`M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`}))});
+  L.edges.forEach(([a,b])=>{
+    const A=L.pos[a],B=L.pos[b];
+    const x1=A.d*GX+NW,y1=A.y+NH/2,x2=B.d*GX,y2=B.y+NH/2,mx=(x1+x2)/2;
+    g.append(se('path',{class:'edge',d:`M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`}));
+  });
   L.nodes.forEach(n=>{
     const t=n.t,x=n.d*GX,col=dcol(t.id);
     const grp=se('g',{class:'node'+(S.ui.activeId===t.id?' active':'')+(t.status==='min'?' min':''),transform:`translate(${x},${n.y})`,tabindex:'0',role:'button','aria-label':'Open '+t.title});
-    grp.append(se('rect',{width:NW,height:NH,rx:11,style:'stroke:'+col}),se('rect',{width:5,height:NH-14,x:0,y:7,rx:2,style:'fill:'+col+';stroke:none'}),
-      se('text',{x:16,y:20},clip(t.title,22)),se('text',{x:16,y:36,class:'sub'},t.msgs.filter(m=>m.role!=='finding').length+' msgs'+(t.status==='min'?' · minimized':t.status==='arch'?' · archived':'')));
+    grp.append(
+      se('rect',{width:NW,height:NH,rx:11,style:'stroke:'+col}),
+      se('rect',{width:5,height:NH-14,x:0,y:7,rx:2,style:'fill:'+col+';stroke:none'}),
+      se('text',{x:16,y:21},clip(t.id==='main'?(C().title||'Main chat'):t.title,22)),
+      se('text',{x:16,y:37,class:'sub'},t.msgs.filter(m=>m.role!=='finding').length+' msgs'+(t.status==='min'?' · min':t.status==='arch'?' · arch':''))
+    );
     grp.addEventListener('click',()=>{if(!mapDrag.moved)openThread(t.id)});
     grp.addEventListener('keydown',e=>{if(e.key==='Enter')openThread(t.id)});
     g.append(grp);
-    if(n.ks){const tg=se('g',{class:'tog',transform:`translate(${x+NW},${n.y+NH/2})`,style:'cursor:pointer'},se('circle',{r:10}),se('text',{y:4},t.collapsed?String(countAll(t.id)):'−'));
-      tg.addEventListener('click',e=>{e.stopPropagation();if(!mapDrag.moved)toggleCollapse(t.id)});g.append(tg)}
+    if(n.ks){
+      const tg=se('g',{class:'tog',transform:`translate(${x+NW},${n.y+NH/2})`,style:'cursor:pointer'},se('circle',{r:10}),se('text',{y:4},t.collapsed?String(countAll(t.id)):'−'));
+      tg.addEventListener('click',e=>{e.stopPropagation();if(!mapDrag.moved)toggleCollapse(t.id)});
+      g.append(tg);
+    }
   });
   if(!mapT)fitMap(L);else applyMap();
 }
 function fitMap(L){
   L=L||layout();const sv=$('#mapSvg').getBoundingClientRect();if(!sv.width)return;
-  const w=Math.max(...L.nodes.map(n=>n.d))*GX+NW+40,hh=Math.max(...L.nodes.map(n=>n.y))+NH+40;
-  const k=Math.min(1.1,sv.width/w,sv.height/hh);mapT={k,x:20*k+(sv.width-w*k)/2,y:20*k+(sv.height-hh*k)/2};applyMap();
+  const w=Math.max(...L.nodes.map(n=>n.d))*GX+NW+48,hh=Math.max(...L.nodes.map(n=>n.y))+NH+48;
+  const k=Math.min(1.08,sv.width/w,sv.height/hh);
+  mapT={k,x:24*k+(sv.width-w*k)/2,y:24*k+(sv.height-hh*k)/2};
+  applyMap();
 }
 function applyMap(){$('#mapG').setAttribute('transform',`translate(${mapT.x},${mapT.y}) scale(${mapT.k})`)}
 const mapDrag={moved:false};
 function zoomAt(f,cx,cy){const k=Math.max(.3,Math.min(2.2,mapT.k*f));mapT.x=cx-(cx-mapT.x)*(k/mapT.k);mapT.y=cy-(cy-mapT.y)*(k/mapT.k);mapT.k=k;applyMap()}
 function initMapEvents(){
-  const mv=$('#mapView');const ptrs=new Map();let last=0;
+  const mv=$('#mapView');const ptrs=new Map();
   mv.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});mapDrag.moved=false;mapDrag.sx=e.clientX;mapDrag.sy=e.clientY;mv.classList.add('drag')});
   mv.addEventListener('pointermove',e=>{
     if(!ptrs.has(e.pointerId)||!mapT)return;const p=ptrs.get(e.pointerId);
-    if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d0=Math.hypot(a.x-b.x,a.y-b.y);p.x=e.clientX;p.y=e.clientY;const [c,d]=[...ptrs.values()];const d1=Math.hypot(c.x-d.x,c.y-d.y);if(d0>0){const r=mv.getBoundingClientRect();zoomAt(d1/d0,(c.x+d.x)/2-r.left,(c.y+d.y)/2-r.top)}mapDrag.moved=true;return}
+    if(ptrs.size===2){
+      const [a,b]=[...ptrs.values()];const d0=Math.hypot(a.x-b.x,a.y-b.y);
+      p.x=e.clientX;p.y=e.clientY;
+      const [c,d]=[...ptrs.values()];const d1=Math.hypot(c.x-d.x,c.y-d.y);
+      if(d0>0){const r=mv.getBoundingClientRect();zoomAt(d1/d0,(c.x+d.x)/2-r.left,(c.y+d.y)/2-r.top)}
+      mapDrag.moved=true;return;
+    }
     const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
     if(Math.abs(e.clientX-mapDrag.sx)+Math.abs(e.clientY-mapDrag.sy)>5)mapDrag.moved=true;
     if(mapDrag.moved){mapT.x+=dx;mapT.y+=dy;applyMap()}
@@ -696,6 +1677,7 @@ function initMapEvents(){
   const c=()=>{const r=mv.getBoundingClientRect();return[r.width/2,r.height/2]};
   $('#zIn').onclick=()=>zoomAt(1.25,...c());$('#zOut').onclick=()=>zoomAt(.8,...c());$('#zFit').onclick=()=>fitMap();
 }
+
 /* ---------- selection popover ---------- */
 let pend=null,selT=null;
 function hidePop(){$('#selpop').classList.add('hidden');pend=null}
@@ -712,72 +1694,70 @@ function checkSel(){
   pend={tid:a.dataset.tid,sel:{msgId:a.dataset.mid,start,end:start+text.length,text}};
   const rc=r.getBoundingClientRect();pop.classList.remove('hidden');
   if(isPhone()){pop.style.left='10px';pop.style.right='10px';pop.style.top='auto';pop.style.bottom='14px'}
-  else{const w=pop.offsetWidth;pop.style.right='auto';pop.style.bottom='auto';pop.style.left=Math.max(8,Math.min(window.innerWidth-w-8,rc.left))+'px';pop.style.top=(rc.top>64?rc.top-54:rc.bottom+10)+'px'}
+  else{
+    const w=pop.offsetWidth;pop.style.right='auto';pop.style.bottom='auto';
+    pop.style.left=Math.max(8,Math.min(window.innerWidth-w-8,rc.left))+'px';
+    pop.style.top=(rc.top>64?rc.top-54:rc.bottom+10)+'px';
+  }
 }
 function goSel(){
-  if(!pend)return;const p=pend;const q=$('#selQ').value.trim();$('#selQ').value='';hidePop();getSelection().removeAllRanges();
+  if(!pend)return;const p=pend;const q=$('#selQ').value.trim();$('#selQ').value='';
+  hidePop();getSelection().removeAllRanges();
   createBranch(p.tid,p.sel,q);
 }
-/* ---------- settings + feasibility dialogs ---------- */
-function updateAIBadge(){
-  let b=$('#aiBadge');if(!b){b=h('span',{class:'tag hide-m',id:'aiBadge'});$('#mainTitle').after(b)}
-  b.textContent={claude:'AI: Claude (live)',gemini:'AI: Gemini',demo:'AI: demo'}[AI.kind];
-}
-function settingsDlg(){
-  const sel=h('select',{id:'setProv'},[['auto','Auto (Claude in this page, else demo)'],['claude','Claude (live, this page)'],['gemini','Google Gemini (API key)'],['demo','Demo replies (offline)']].map(([v,l])=>h('option',{value:v},l)));sel.value=S.settings.provider;
-  const key=h('input',{type:'password',id:'setKey',placeholder:'Gemini API key (saved in this browser only)',value:localStorage.getItem('bw_gem')||'',autocomplete:'off'});
-  const mod=h('input',{type:'text',id:'setMod',value:S.settings.gemModel});
-  showModal(h('div',{class:'dlg',role:'dialog','aria-label':'AI settings'},h('h2',null,'AI settings'),
-    h('p',null,'Each branch sends its own context (the parent chat up to the branch point, plus the branch messages) to the provider on every turn.'),
-    h('label',{for:'setProv'},'Provider'),sel,h('label',{for:'setKey'},'Gemini API key'),key,h('label',{for:'setMod'},'Gemini model'),mod,
-    h('p',{class:'t-meta',style:'margin-top:10px'},'Gemini calls go straight from this browser to generativelanguage.googleapis.com using the key below, saved only in this browser’s local storage. Nothing is sent anywhere else. Do not share this deployed link with the key saved, or paste it into a page you don’t control.'),
-    h('div',{class:'row'},h('button',{class:'btn',onclick:hideModal},'Cancel'),h('button',{class:'btn primary',onclick:async()=>{S.settings.provider=sel.value;S.settings.gemModel=mod.value.trim()||'gemini-2.5-flash';try{localStorage.setItem('bw_gem',key.value.trim())}catch(e){}save();await initAI();hideModal();renderAll();toast('Using '+AI.kind)}},'Save'))));
-}
-function feasDlg(){
-  const rows=[
-    ['Standalone web app','Own chat UI, calls Gemini and other model APIs directly or through a small proxy. Full control of branching, storage and layout.','Best base. No access to chats started on gemini.google.com.'],
-    ['PWA','The same app, installable, offline-capable, works on phones and desktops from one codebase. Share target can receive text from other apps.','Recommended delivery format for mobile.'],
-    ['Browser extension','Content script reads the open Gemini, ChatGPT or Claude page, lets you select text, and shows the branch tree in a side panel.','Adds branching on top of existing sites. Fragile: breaks when the site changes its markup.'],
-    ['Web app plus thin extension','Web app owns data and AI calls. Extension only captures selections and context, then inserts a summary into the host chat box.','Most practical combination.']];
-  showModal(h('div',{class:'dlg',role:'dialog','aria-label':'Feasibility'},h('h2',null,'Feasibility notes'),
-    h('table',null,h('tr',null,h('th',null,'Option'),h('th',null,'What it does'),h('th',null,'Verdict')),rows.map(r=>h('tr',null,h('td',null,h('b',null,r[0])),h('td',null,r[1]),h('td',null,r[2])))),
-    h('h2',{style:'font-size:15px;margin-top:16px'},'Gemini and sync limits'),
-    h('ul',null,
-      h('li',null,'Model APIs are stateless: every call carries the full history. That is why independent branch contexts are easy and cheap to implement. Context caching can reuse the shared parent prefix.'),
-      h('li',null,'As far as I know, the Gemini consumer app has no public API to read, write or sync its chats. Branches made in this workspace live in this workspace and do not appear in Gemini history.'),
-      h('li',null,'An extension can read the rendered page and insert text into the composer, but that depends on page markup and the site’s terms. Treat it as best effort.'),
-      h('li',null,'Keys in browser code can be read by the user. Use bring-your-own-key for personal use, or a backend proxy with auth and rate limits for a product.'),
-      h('li',null,'Storage: IndexedDB for local-first use. Cloud sync (Firestore, Supabase) is an add-on. Import from Google Takeout is possible but one-way.'),
-      h('li',null,'Scale: a tree can hold thousands of nodes. Keep branch context to the path from the root, summarise long branches, and fold collapsed subtrees out of the map.')),
-    h('div',{class:'row'},h('button',{class:'btn primary',onclick:hideModal},'Close'))));
-}
+
 /* ---------- wiring ---------- */
+function sendMain(){
+  const i=$('#mainInput');const v=i.value;const atts=pendingAtt.main||[];
+  i.value='';pendingAtt.main=[];renderAttPrev('main','#mainAttPrev');
+  send('main',v,atts);
+}
+
 function init(){
-  S=load();let fresh=false;if(!S){seed();fresh=true}
+  S=load();if(!S)seedFresh();
   S.ui.sbOpen=false;
-  if(fresh&&!isPhone()){const b=Object.values(S.threads).find(t=>t.title==='Compressor surge');if(b)S.ui.activeId=b.id}
   if(isPhone())S.ui.activeId=null;
   initMapEvents();
+
+  $('#btnNewChat').onclick=createNewChat;
+  $('#chatSearch').oninput=e=>{chatQuery=e.target.value;renderSidebar()};
+  $('#mainTitle').onclick=()=>{renamingChatId=S.activeChatId;if(isPhone())S.ui.sbOpen=true;else S.ui.sb=true;renderTop();renderSidebar()};
+  $('#aiBadge').onclick=settingsDlg;
+
   $('#vChat').onclick=()=>{S.ui.view='chat';if(S.ui.activeId==='main')S.ui.activeId=null;save();renderAll()};
   $('#vMap').onclick=()=>{S.ui.view='map';mapT=null;save();renderAll();requestAnimationFrame(()=>drawMap())};
   const tgl=()=>{if(isPhone())S.ui.sbOpen=!S.ui.sbOpen;else S.ui.sb=!S.ui.sb;save();renderTop()};
   $('#sbOpen').onclick=tgl;$('#sbClose').onclick=tgl;$('#scrim').onclick=()=>{S.ui.sbOpen=false;renderTop()};
-  $('#btnTheme').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark'};
-  const ms=()=>{const i=$('#mainInput');const v=i.value;const atts=pendingAtt.main||[];i.value='';pendingAtt.main=[];renderAttPrev('main','#mainAttPrev');send('main',v,atts)};
-  $('#mainSend').onclick=ms;$('#mainInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ms()}});
+  $('#btnTheme').onclick=()=>{
+    const r=document.documentElement;
+    const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    r.dataset.theme=dark?'light':'dark';
+  };
+
+  $('#mainInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMain()}});
   $('#mainAttBtn').onclick=()=>$('#mainAttInput').click();
-  $('#mainAttInput').addEventListener('change',async e=>{const add=await filesToAtts(e.target.files);pendingAtt.main=(pendingAtt.main||[]).concat(add);e.target.value='';renderAttPrev('main','#mainAttPrev')});
-  $('#expAll').onclick=()=>setAllCollapsed(false);$('#colAll').onclick=()=>setAllCollapsed(true);
+  $('#mainAttInput').addEventListener('change',async e=>{
+    const add=await filesToAtts(e.target.files);
+    pendingAtt.main=(pendingAtt.main||[]).concat(add);
+    e.target.value='';renderAttPrev('main','#mainAttPrev');
+  });
+
+  $('#expAll').onclick=()=>setAllCollapsed(false);
+  $('#colAll').onclick=()=>setAllCollapsed(true);
   $('#showArch').onchange=e=>{S.ui.showArch=e.target.checked;save();renderAll()};
-  $('#btnSettings').onclick=settingsDlg;$('#btnFeas').onclick=feasDlg;
-  $('#btnReset').onclick=()=>confirmDlg('Reset the demo?','All branches you made will be replaced by the sample conversation.',()=>{seed();const b=Object.values(S.threads).find(t=>t.title==='Compressor surge');if(b&&!isPhone())S.ui.activeId=b.id;mapT=null;initAI().then(renderAll)});
-  $('#btnExport').onclick=async()=>{const j=JSON.stringify(S.threads,null,2);try{await navigator.clipboard.writeText(j);toast('Branch tree copied as JSON')}catch(e){showModal(h('div',{class:'dlg'},h('h2',null,'Branch tree JSON'),h('textarea',{rows:'14',readonly:true},j),h('div',{class:'row'},h('button',{class:'btn primary',onclick:hideModal},'Close'))))}};
-  document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(checkSel,160)});
-  $('#selGo').onclick=goSel;$('#selQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();goSel()}});
+  $('#btnSettings').onclick=settingsDlg;
+  $('#btnBackup').onclick=backupDlg;
+  $('#btnFeas').onclick=feasDlg;
+  $('#btnLoadDemo').onclick=loadDemoChat;
+
+  document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(checkSel,150)});
+  $('#selGo').onclick=goSel;
+  $('#selQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();goSel()}});
   $('#selpop').addEventListener('mousedown',e=>{if(e.target.id!=='selQ')e.preventDefault()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideModal();hidePop()}});
   window.addEventListener('resize',()=>{renderTop();renderPanel()});
-  renderAll();initAI().then(()=>{updateAIBadge();renderAll()});
+
+  resolveAI();renderAll();
 }
 init();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
