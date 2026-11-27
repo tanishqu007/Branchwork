@@ -18,10 +18,11 @@
   --mark:#fef0c7; --mark-line:#d97706;
   --good:#15803d; --good-soft:#eaf8ef;
   --warn:#c2410c; --warn-soft:#fff1eb; --danger:#dc2626; --danger-soft:#fef2f2;
+  --paid:#92400e; --paid-soft:#fef3c7; --paid-line:#f59e0b;
   --d0:#2563eb; --d1:#0d9488; --d2:#d97706; --d3:#7c3aed; --d4:#4d7c0f;
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-  --shadow:0 12px 32px rgba(15,23,42,.12),0 2px 6px rgba(15,23,42,.06);
+  --shadow:0 12px 32px rgba(15,23,42,.14),0 2px 6px rgba(15,23,42,.08);
   --shadow-sm:0 2px 8px rgba(15,23,42,.06);
   --r:10px;
 }
@@ -34,8 +35,9 @@
     --mark:#42330c; --mark-line:#f59e0b;
     --good:#4ade80; --good-soft:#12291c;
     --warn:#fb923c; --warn-soft:#2e1a0f; --danger:#f87171; --danger-soft:#2d1518;
+    --paid:#fbbf24; --paid-soft:#332508; --paid-line:#b45309;
     --d0:#60a5fa; --d1:#2dd4bf; --d2:#fbbf24; --d3:#c084fc; --d4:#a3e635;
-    --shadow:0 16px 40px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35);
+    --shadow:0 18px 44px rgba(0,0,0,.62),0 2px 10px rgba(0,0,0,.4);
     --shadow-sm:0 2px 8px rgba(0,0,0,.3);
   }
 }
@@ -47,8 +49,9 @@
   --mark:#42330c; --mark-line:#f59e0b;
   --good:#4ade80; --good-soft:#12291c;
   --warn:#fb923c; --warn-soft:#2e1a0f; --danger:#f87171; --danger-soft:#2d1518;
+  --paid:#fbbf24; --paid-soft:#332508; --paid-line:#b45309;
   --d0:#60a5fa; --d1:#2dd4bf; --d2:#fbbf24; --d3:#c084fc; --d4:#a3e635;
-  --shadow:0 16px 40px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35);
+  --shadow:0 18px 44px rgba(0,0,0,.62),0 2px 10px rgba(0,0,0,.4);
   --shadow-sm:0 2px 8px rgba(0,0,0,.3);
 }
 *{box-sizing:border-box}
@@ -76,9 +79,11 @@ button{cursor:pointer}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .ico{width:15px;height:15px;flex:none;display:inline-block}
 .ico-sm{width:13px;height:13px;flex:none;display:inline-block}
-.tag{font:500 11px var(--mono);padding:2px 7px;border-radius:6px;background:var(--surface2);color:var(--ink2);border:1px solid var(--line);white-space:nowrap}
+.tag{font:500 11px var(--mono);padding:2px 7px;border-radius:6px;background:var(--surface2);color:var(--ink2);border:1px solid var(--line);white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
 .tag.live{background:var(--good-soft);color:var(--good);border-color:transparent}
 .tag.demo{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.tag.paid{background:var(--paid-soft);color:var(--paid);border-color:var(--paid-line);font-size:10px;padding:1px 6px}
+.tag.free{background:var(--good-soft);color:var(--good);border-color:transparent;font-size:10px;padding:1px 6px}
 
 /* Sidebar */
 #sidebar{width:296px;flex:none;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;transition:margin .18s ease}
@@ -146,6 +151,7 @@ button{cursor:pointer}
 .msg-head{display:flex;align-items:center;gap:8px;padding:0 2px}
 .msg.user .msg-head{justify-content:flex-end}
 .msg .who{font:600 10.5px var(--mono);color:var(--ink3);text-transform:uppercase;letter-spacing:.07em}
+.msg .model-pill{font:500 10px var(--mono);color:var(--ink2);background:var(--surface2);padding:1px 6px;border-radius:5px;border:1px solid var(--line)}
 .msg.user{align-self:flex-end;max-width:84%}
 .msg.user .bub{background:var(--accent);color:var(--accent-ink);border-radius:14px 14px 4px 14px;padding:9px 13px;box-shadow:var(--shadow-sm)}
 .msg.ai .bub{background:var(--surface);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:11px 14px;box-shadow:var(--shadow-sm)}
@@ -161,17 +167,26 @@ button{cursor:pointer}
 .msg.finding .bub{background:var(--accent-soft);border:1px solid var(--accent);border-left-width:4px;border-radius:10px;padding:10px 14px}
 .msg.finding .who{color:var(--accent)}
 .finding-link{margin-top:8px;display:flex;gap:6px;align-items:center}
-.typing{color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
-.pulse{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1s infinite ease-in-out}
+.typing{color:var(--ink2);display:inline-flex;align-items:center;gap:7px}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1s infinite ease-in-out;flex:none}
 @keyframes pulse{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
 .err-box{color:var(--warn);font-size:13.5px}
 .err-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 
-/* Composer */
-.composer{padding:8px 18px 14px;background:linear-gradient(to top,var(--bg) 75%,transparent)}
-.comp-in{max-width:780px;margin:0 auto;display:flex;gap:6px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:7px 8px;box-shadow:var(--shadow-sm);transition:border-color .15s}
-.comp-in:focus-within{border-color:var(--accent)}
-.comp-in textarea{flex:1;border:0;outline:0;resize:none;background:transparent;max-height:150px;min-height:24px;padding:4px 6px;line-height:1.45}
+/* Composer with integrated Gemini-style model trigger */
+.composer{padding:8px 18px 14px;background:linear-gradient(to top,var(--bg) 78%,transparent)}
+.comp-box{max-width:780px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 10px 7px;box-shadow:var(--shadow-sm);transition:border-color .15s;display:flex;flex-direction:column;gap:6px}
+.comp-box:focus-within{border-color:var(--accent)}
+.comp-box textarea{width:100%;border:0;outline:0;resize:none;background:transparent;max-height:150px;min-height:24px;padding:3px 4px;line-height:1.45}
+.comp-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.comp-left,.comp-right{display:flex;align-items:center;gap:6px;min-width:0}
+.model-trigger{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 10px 4px 11px;font-size:12px;font-weight:500;color:var(--ink);display:inline-flex;align-items:center;gap:6px;max-width:250px;transition:background .12s,border-color .12s}
+.model-trigger:hover{background:var(--surface2);border-color:var(--line2)}
+.model-trigger.is-paid{border-color:var(--paid-line);background:var(--paid-soft);color:var(--paid)}
+.model-trigger .mt-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.model-trigger .mt-th{font:500 10.5px var(--mono);color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+.model-trigger.is-paid .mt-th{border-color:var(--paid-line);color:var(--paid)}
+.model-trigger .mt-scope{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
 .hint{max-width:780px;margin:5px auto 0;font-size:11.5px;color:var(--ink3);display:flex;justify-content:space-between;gap:8px}
 .att-preview{max-width:780px;margin:0 auto 6px;display:flex;gap:6px;flex-wrap:wrap}
 .att-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
@@ -180,6 +195,34 @@ button{cursor:pointer}
 .edit-bub{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--accent);border-radius:14px;padding:10px 12px;width:min(540px,100%)}
 .edit-bub textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--ink);resize:vertical;min-height:54px;outline:none}
 .edit-bub textarea:focus{border-color:var(--accent)}
+
+/* Gemini-style Model & Thinking Level Menu */
+#modelMenu{position:fixed;z-index:75;display:flex;align-items:flex-end;gap:8px}
+.mm-card{background:var(--surface);border:1px solid var(--line2);border-radius:16px;box-shadow:var(--shadow);padding:6px;width:278px;max-height:min(76vh,540px);overflow-y:auto}
+.mm-sub{width:236px;padding:6px}
+.mm-scope-bar{padding:6px 8px 8px;border-bottom:1px solid var(--line);margin-bottom:4px;display:flex;flex-direction:column;gap:6px}
+.mm-scope-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.mm-scope-tabs{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px}
+.mm-scope-tabs button{flex:1;border:0;background:transparent;padding:4px 6px;border-radius:6px;font-size:11.5px;font-weight:500;color:var(--ink2)}
+.mm-scope-tabs button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
+.mm-item{width:100%;border:0;background:transparent;border-radius:11px;padding:8px 10px;display:flex;align-items:center;gap:10px;text-align:left;transition:background .1s}
+.mm-item:hover{background:var(--surface2)}
+.mm-item.selected{background:var(--accent-soft)}
+.mm-item .mm-l{width:18px;flex:none;display:grid;place-items:center;color:var(--accent)}
+.mm-item.is-paid .mm-l{color:var(--paid)}
+.mm-item .mm-b{flex:1;min-width:0}
+.mm-item .mm-t{font-size:13.5px;font-weight:500;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mm-item .mm-s{font-size:12px;color:var(--ink2);line-height:1.35}
+.mm-item.dim .mm-t,.mm-item.dim .mm-s{opacity:.65}
+.mm-div{height:1px;background:var(--line);margin:5px 6px}
+.mm-think-btn{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:11px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:500;margin-top:4px;transition:border-color .12s,background .12s}
+.mm-think-btn:hover,.mm-think-btn.open{border-color:var(--accent);background:var(--surface2)}
+.mm-think-val{font:500 11px var(--mono);color:var(--accent);margin-left:auto;margin-right:4px}
+.mm-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 4px;font-size:12px;color:var(--ink2);cursor:pointer;user-select:none}
+.mm-toggle-row input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
+.mm-inline-sub{border-top:1px solid var(--line);margin-top:6px;padding-top:4px;display:none}
+.mm-inline-sub.open{display:block}
+.mm-note{font-size:11px;color:var(--ink3);padding:4px 10px 6px;line-height:1.35}
 
 /* Branch panel */
 #panel{width:min(46%,560px);min-width:360px;flex:none;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
@@ -220,11 +263,12 @@ button{cursor:pointer}
 #selpop .btn{border-color:transparent;background:var(--accent);color:var(--accent-ink)}
 
 /* Modal & Toast */
-#modal{position:fixed;inset:0;background:rgba(10,14,22,.52);backdrop-filter:blur(3px);z-index:80;display:grid;place-items:center;padding:16px}
+#modal{position:fixed;inset:0;background:rgba(10,14,22,.52);backdrop-filter:blur(3px);z-index:85;display:grid;place-items:center;padding:16px}
 .dlg{background:var(--surface);border:1px solid var(--line);border-radius:14px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:20px;box-shadow:var(--shadow)}
 .dlg h2{margin:0 0 8px;font-size:17px;letter-spacing:-.01em}
 .dlg p{margin:0 0 10px;font-size:13.5px;color:var(--ink2)}
 .dlg label{display:block;font-size:12.5px;font-weight:500;margin:12px 0 4px;color:var(--ink2)}
+.dlg label.chk{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--ink);cursor:pointer;font-weight:400}
 .dlg input[type=text],.dlg input[type=password],.dlg select,.dlg textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13.5px;outline:none}
 .dlg input:focus,.dlg select:focus,.dlg textarea:focus{border-color:var(--accent)}
 .dlg table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}
@@ -250,6 +294,8 @@ button{cursor:pointer}
   .hide-m{display:none!important}
   .msg.user{max-width:92%}
   .dlg .grid2{grid-template-columns:1fr}
+  .mm-card{width:min(92vw,310px)}
+  .mm-sub{display:none!important}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -347,16 +393,23 @@ button{cursor:pointer}
           <div class="thread" id="mainThread"><div class="thread-in" id="mainMsgs"></div></div>
           <div class="composer">
             <div class="att-preview" id="mainAttPrev"></div>
-            <div class="comp-in">
-              <button class="btn ghost sm icon-only" id="mainAttBtn" type="button" title="Attach image or PDF" aria-label="Attach image or PDF">
-                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-              </button>
-              <input type="file" id="mainAttInput" accept="image/*,application/pdf" multiple class="hidden">
+            <div class="comp-box">
               <textarea id="mainInput" rows="1" placeholder="Message the main chat…"></textarea>
-              <button class="btn primary" id="mainSend">Send</button>
+              <div class="comp-bar">
+                <div class="comp-left">
+                  <button class="btn ghost sm icon-only" id="mainAttBtn" type="button" title="Attach image or PDF" aria-label="Attach image or PDF">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                  </button>
+                  <input type="file" id="mainAttInput" accept="image/*,application/pdf" multiple class="hidden">
+                </div>
+                <div class="comp-right">
+                  <button class="model-trigger" id="mainModelBtn" type="button" aria-haspopup="menu" title="Choose model and thinking level"></button>
+                  <button class="btn primary sm" id="mainSend" style="padding:6px 13px;border-radius:999px">Send</button>
+                </div>
+              </div>
             </div>
             <div class="hint">
-              <span>Highlight any word or phrase in a reply to branch off without interrupting the main chat.</span>
+              <span>Highlight any phrase in a reply to open a branch without interrupting the main chat.</span>
               <span class="hide-m">Enter to send · Shift+Enter for newline</span>
             </div>
           </div>
@@ -378,6 +431,7 @@ button{cursor:pointer}
   </main>
 </div>
 
+<div id="modelMenu" class="hidden" role="menu"></div>
 <div id="selpop" class="hidden">
   <input type="text" id="selQ" placeholder="Ask about this selection (optional)…" aria-label="Question for the new branch">
   <button class="btn sm" id="selGo">Branch</button>
@@ -386,7 +440,7 @@ button{cursor:pointer}
 <div id="toast" class="hidden"></div>
 
 <script>
-/* ---------- helpers ---------- */
+/* ---------- helpers & icons ---------- */
 const $=(s,r=document)=>r.querySelector(s);
 function h(tag,attrs,...kids){
   const e=document.createElement(tag);
@@ -416,6 +470,12 @@ const ICONS={
   pin:'<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1Z"/>',
   stop:'<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
   paperclip:'<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+  bolt:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  check:'<polyline points="20 6 9 17 4 12"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  chevDown:'<polyline points="6 9 12 15 18 9"/>',
+  chevRight:'<polyline points="9 18 15 12 9 6"/>',
+  sparkle:'<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>'
 };
 
@@ -426,19 +486,70 @@ const KEY_V2='branchwork.v2';
 const KEY_V1='branchwork.v1';
 const KEY_GEM='bw_gem';
 const KEY_OAI='bw_oai';
-const GEM_MODELS=['gemini-2.5-flash','gemini-2.5-pro','gemini-2.5-flash-lite','gemini-2.0-flash','__custom__'];
+const FALLBACK_GEM_MODEL='gemini-3.5-flash-lite';
+const RETRYABLE_STATUS=new Set([429,500,502,503,504]);
+
+/* ---------- Gemini model catalog & thinking definitions ---------- */
+const MODEL_CATALOG=[
+  {id:'auto',title:'Auto',sub:'Adapts to your needs (Free tier)',short:'Auto',paid:false,levels:['auto','minimal','low','medium','high','xhigh'],defLevel:'auto'},
+  {id:'gemini-4-hydrogen',title:'Everyday help',sub:'4 Hydrogen',short:'4 Hydrogen',paid:false,levels:['low','medium','high','xhigh'],defLevel:'high'},
+  {id:'gemini-3.8-flash',title:'Fast & capable',sub:'3.8 Flash',short:'3.8 Flash',paid:false,levels:['low','medium','high'],defLevel:'medium'},
+  {id:'gemini-3.5-flash-lite',title:'Ultra fast',sub:'3.5 Flash-Lite',short:'Flash-Lite',paid:false,levels:['minimal','low','medium','high'],defLevel:'minimal'},
+  {id:'gemini-4-neon',title:'Deeper analysis',sub:'4 Neon',short:'4 Neon',paid:true,levels:['low','medium','high','xhigh'],defLevel:'high'},
+  {id:'gemini-4-carbon',title:'Code & complex work',sub:'4 Carbon',short:'4 Carbon',paid:true,levels:['low','medium','high'],defLevel:'medium'},
+  {id:'gemini-2.5-flash',title:'Legacy Flash',sub:'2.5 Flash',short:'2.5 Flash',paid:false,levels:['minimal','low','medium','high'],defLevel:'medium',legacyBudget:true}
+];
+
+const THINKING_LEVELS=[
+  {id:'auto',title:'Auto',sub:'Model default / adaptive',short:'Auto'},
+  {id:'minimal',title:'Minimal',sub:'Near-off, lowest latency (Flash-Lite)',short:'Min'},
+  {id:'low',title:'Low',sub:'Fast and efficient',short:'Low'},
+  {id:'medium',title:'Medium',sub:'Balanced depth',short:'Med'},
+  {id:'high',title:'High',sub:'Extra thorough',short:'High'},
+  {id:'xhigh',title:'xHigh',sub:'Deepest reasoning (4 Hydrogen / 4 Neon)',short:'xHigh'}
+];
+
+function modelInfo(id){
+  if(id==='__custom__'){
+    const cid=(S&&S.settings&&S.settings.gemCustomModel||'').trim()||'custom-model';
+    return {id:cid,title:'Custom model',sub:cid,short:clip(cid,16),paid:false,levels:['minimal','low','medium','high','xhigh'],defLevel:'medium'};
+  }
+  return MODEL_CATALOG.find(m=>m.id===id)||{id,title:id,sub:id,short:clip(id,16),paid:false,levels:['low','medium','high'],defLevel:'medium'};
+}
+function thinkingInfo(id){
+  return THINKING_LEVELS.find(x=>x.id===id)||THINKING_LEVELS[0];
+}
+function clampThinkingLevel(modelId,requested){
+  if(!requested||requested==='auto')return null;
+  const info=modelInfo(modelId);
+  if(info.levels.includes(requested))return requested;
+  if(requested==='minimal')return info.levels[0];
+  if(requested==='xhigh')return info.levels[info.levels.length-1];
+  return info.defLevel;
+}
 
 /* ---------- state ---------- */
 let S=null;
 function newThread(o){
-  return Object.assign({id:uid('t'),parentId:null,title:'Untitled',anchor:null,msgs:[],collapsed:false,status:'open',summary:''},o);
+  return Object.assign({id:uid('t'),parentId:null,title:'Untitled',anchor:null,msgs:[],collapsed:false,status:'open',summary:'',aiPref:null},o);
 }
 function newChatObj(title='New chat'){
   const id=uid('c');
-  return {id,title,updatedAt:Date.now(),threads:{main:newThread({id:'main',title})}};
+  return {id,title,updatedAt:Date.now(),aiPref:null,threads:{main:newThread({id:'main',title})}};
 }
 function defaultSettings(){
-  return {provider:'auto',gemModel:'gemini-2.5-flash',gemCustomModel:'',oaiUrl:'https://api.openai.com/v1',oaiModel:'gpt-4o-mini'};
+  return {
+    provider:'auto',
+    gemModel:'auto',
+    thinkingLevel:'auto',
+    gemCustomModel:'',
+    useGlobalEverywhere:false,
+    autoFallback:true,
+    paidConfirmed:false,
+    migratedV4:true,
+    oaiUrl:'https://api.openai.com/v1',
+    oaiModel:'gpt-4o-mini'
+  };
 }
 function save(){
   try{localStorage.setItem(KEY_V2,JSON.stringify(S))}
@@ -451,7 +562,16 @@ function load(){
       const s=JSON.parse(r2);
       if(s&&s.chats&&Object.keys(s.chats).length){
         if(!s.activeChatId||!s.chats[s.activeChatId])s.activeChatId=Object.keys(s.chats)[0];
-        s.settings=Object.assign(defaultSettings(),s.settings||{});
+        const prev=s.settings||{};
+        s.settings=Object.assign(defaultSettings(),prev);
+        if(!prev.migratedV4){
+          if(['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-2.5-pro'].includes(s.settings.gemModel)){
+            s.settings.gemModel='auto';
+          }
+          if(!s.settings.thinkingLevel)s.settings.thinkingLevel='auto';
+          s.settings.migratedV4=true;
+          S=s;save();
+        }
         s.ui=Object.assign({view:'chat',activeId:null,sb:true,sbOpen:false,showArch:false},s.ui||{});
         return s;
       }
@@ -466,9 +586,9 @@ function load(){
         const migrated={
           version:2,
           activeChatId:cid,
-          chats:{[cid]:{id:cid,title,updatedAt:Date.now(),threads:old.threads}},
+          chats:{[cid]:{id:cid,title,updatedAt:Date.now(),aiPref:null,threads:old.threads}},
           ui:Object.assign({view:'chat',activeId:null,sb:true,sbOpen:false,showArch:false},old.ui||{}),
-          settings:Object.assign(defaultSettings(),{provider:prov,gemModel:(old.settings&&old.settings.gemModel)||'gemini-2.5-flash'})
+          settings:Object.assign(defaultSettings(),{provider:prov,gemModel:'auto'})
         };
         S=migrated;save();
         return migrated;
@@ -487,6 +607,75 @@ function path(id){const p=[];let t=T(id);while(t){p.unshift(t);t=t.parentId?T(t.
 const depthOf=id=>Math.max(0,path(id).length-1);
 const countAll=id=>descendants(id).filter(t=>t.status!=='arch').length;
 function touchChat(){if(C())C().updatedAt=Date.now()}
+
+/* ---------- preference resolution (Global vs Per-Chat vs Per-Branch) ---------- */
+function getEffectivePref(tid){
+  const globalPref={model:S.settings.gemModel||'auto',thinking:S.settings.thinkingLevel||'auto'};
+  if(S.settings.useGlobalEverywhere){
+    return {model:globalPref.model,thinking:globalPref.thinking,source:'global'};
+  }
+  const chatPref=C()&&C().aiPref;
+  const thread=tid?T(tid):null;
+  const branchPref=thread&&thread.parentId?thread.aiPref:null;
+
+  if(branchPref&&(branchPref.model||branchPref.thinking)){
+    return {
+      model:branchPref.model||(chatPref&&chatPref.model)||globalPref.model,
+      thinking:branchPref.thinking||(chatPref&&chatPref.thinking)||globalPref.thinking,
+      source:'branch'
+    };
+  }
+  if(chatPref&&(chatPref.model||chatPref.thinking)){
+    return {
+      model:chatPref.model||globalPref.model,
+      thinking:chatPref.thinking||globalPref.thinking,
+      source:'chat'
+    };
+  }
+  return {model:globalPref.model,thinking:globalPref.thinking,source:'global'};
+}
+
+function setScopedPref(scope,tid,patch){
+  if(S.settings.useGlobalEverywhere||scope==='global'){
+    if(patch.model!==undefined)S.settings.gemModel=patch.model;
+    if(patch.thinking!==undefined)S.settings.thinkingLevel=patch.thinking;
+  }else if(scope==='chat'){
+    const cur=C().aiPref||{};
+    C().aiPref=Object.assign({},cur,patch);
+  }else if(scope==='branch'&&tid&&T(tid)&&T(tid).parentId){
+    const cur=T(tid).aiPref||{};
+    T(tid).aiPref=Object.assign({},cur,patch);
+  }
+  touchChat();save();renderAll();
+}
+
+function clearScopedPref(scope,tid){
+  if(scope==='branch'&&tid&&T(tid))T(tid).aiPref=null;
+  if(scope==='chat'&&C())C().aiPref=null;
+  save();renderAll();
+}
+
+/* ---------- smart Auto router (uses Free-tier models only!) ---------- */
+function routeAutoModel(tid,turns,isSummary){
+  if(isSummary)return {model:'gemini-3.5-flash-lite',thinking:'minimal',reason:'summary'};
+  const lastUser=[...turns].reverse().find(x=>x.role==='user')||{text:'',atts:[]};
+  const txt=(lastUser.text||'').trim();
+  const hasAtts=(lastUser.atts&&lastUser.atts.length>0)||turns.some(x=>x.atts&&x.atts.length>0);
+  const isComplex=/```|\b(derive|derivation|prove|proof|debug|refactor|architecture|algorithm|equation|integral|matrix|fea|cfd|simulation|compare|analyze|analyse|design|optimize|step[- ]by[- ]step|code|script|html|python|c\+\+|solidworks|ansys|pid|mpc)\b/i.test(txt);
+  const isShortLookup=txt.length>0&&txt.length<110&&!hasAtts&&!isComplex&&turns.length<=4;
+  const isBranch=tid&&T(tid)&&!!T(tid).parentId;
+
+  if(hasAtts||isComplex||txt.length>260){
+    return {model:'gemini-4-hydrogen',thinking:'high',reason:'complex'};
+  }
+  if(isShortLookup&&isBranch){
+    return {model:'gemini-3.5-flash-lite',thinking:'low',reason:'quick branch'};
+  }
+  if(isShortLookup){
+    return {model:'gemini-3.8-flash',thinking:'low',reason:'quick'};
+  }
+  return {model:'gemini-4-hydrogen',thinking:'medium',reason:'balanced'};
+}
 
 /* ---------- demo seed ---------- */
 function buildDemoChat(){
@@ -524,7 +713,7 @@ function seedFresh(){
   save();
 }
 
-/* ---------- AI engine ---------- */
+/* ---------- AI engine with thinkingConfig, backoff retry & fallback ---------- */
 const AI={kind:'demo'};
 const controllers={};
 const busy={};
@@ -534,9 +723,6 @@ let editing=null;
 let renamingChatId=null;
 let chatQuery='';
 
-function activeGemModel(){
-  return S.settings.gemModel==='__custom__'?(S.settings.gemCustomModel.trim()||'gemini-2.5-flash'):S.settings.gemModel;
-}
 function resolveAI(){
   const p=S.settings.provider||'auto';
   const hasGem=!!(localStorage.getItem(KEY_GEM)||'').trim();
@@ -547,9 +733,64 @@ function resolveAI(){
 }
 function updateAIBadge(){
   const b=$('#aiBadge');if(!b)return;
-  if(AI.kind==='gemini'){b.textContent='Gemini · '+clip(activeGemModel(),22);b.className='tag live hide-m'}
-  else if(AI.kind==='openai'){b.textContent='OpenAI · '+clip(S.settings.oaiModel||'custom',20);b.className='tag live hide-m'}
-  else{b.textContent='Demo mode · Add key';b.className='tag demo hide-m'}
+  if(AI.kind==='gemini'){
+    const gPref=S.settings.gemModel||'auto';
+    const label=gPref==='auto'?'Auto':modelInfo(gPref).short;
+    b.textContent='Gemini · '+label+(S.settings.useGlobalEverywhere?' (Global)':'');
+    b.className='tag live hide-m';
+  }else if(AI.kind==='openai'){
+    b.textContent='OpenAI · '+clip(S.settings.oaiModel||'custom',20);
+    b.className='tag live hide-m';
+  }else{
+    b.textContent='Demo mode · Add key';
+    b.className='tag demo hide-m';
+  }
+}
+
+function makeApiError(msg,status,retryAfterMs){
+  const e=new Error(msg);
+  e.status=status||0;
+  e.retryable=RETRYABLE_STATUS.has(status)||status===0;
+  if(retryAfterMs)e.retryAfterMs=retryAfterMs;
+  return e;
+}
+function parseRetryAfter(res){
+  const ra=res.headers&&res.headers.get('Retry-After');
+  if(!ra)return 0;
+  const secs=Number(ra);
+  if(Number.isFinite(secs)&&secs>0)return Math.min(12000,secs*1000);
+  const dt=Date.parse(ra);
+  if(!Number.isNaN(dt)){const diff=dt-Date.now();if(diff>0)return Math.min(12000,diff)}
+  return 0;
+}
+function abortableSleep(ms,signal){
+  return new Promise((res,rej)=>{
+    if(signal&&signal.aborted)return rej(new DOMException('Aborted','AbortError'));
+    const onAbort=()=>{clearTimeout(t);rej(new DOMException('Aborted','AbortError'))};
+    const t=setTimeout(()=>{if(signal)signal.removeEventListener('abort',onAbort);res()},ms);
+    if(signal)signal.addEventListener('abort',onAbort,{once:true});
+  });
+}
+async function withBackoff(fn,{maxRetries=3,signal,onStatus}={}){
+  let lastErr;
+  for(let attempt=0;attempt<=maxRetries;attempt++){
+    try{return await fn(attempt)}
+    catch(e){
+      if(e&&e.name==='AbortError')throw e;
+      lastErr=e;
+      const retryable=!!(e&&(e.retryable||RETRYABLE_STATUS.has(e.status)||e.name==='TypeError'));
+      if(!retryable||attempt===maxRetries)throw e;
+      const baseMs=e.retryAfterMs||(1400*Math.pow(2,attempt));
+      const jitter=Math.floor(Math.random()*500);
+      const waitMs=Math.min(12000,baseMs+jitter);
+      const sec=Math.max(1,Math.round(waitMs/1000));
+      const codeTxt=e.status?` (${e.status})`:'';
+      if(onStatus)onStatus(`Server busy${codeTxt} — retrying (${attempt+1}/${maxRetries}) in ${sec}s…`);
+      await abortableSleep(waitMs,signal);
+      if(onStatus)onStatus(`Retrying (${attempt+1}/${maxRetries})…`);
+    }
+  }
+  throw lastErr;
 }
 
 function buildConversationPayload(id){
@@ -593,6 +834,23 @@ function buildConversationPayload(id){
   return {sys,turns};
 }
 
+function buildThinkingConfig(modelId,thinkingLevel){
+  const eff=clampThinkingLevel(modelId,thinkingLevel);
+  if(!eff)return null;
+  if(modelId.startsWith('gemini-2.5')){
+    const map={minimal:0,low:1024,medium:4096,high:12288,xhigh:16384};
+    return {thinkingBudget:map[eff]!==undefined?map[eff]:4096};
+  }
+  if(modelId.startsWith('gemini-4')||modelId.startsWith('gemini-3')||modelId.startsWith('gemma-4')){
+    return {thinkingLevel:eff};
+  }
+  return null;
+}
+
+function extractVisibleText(parts){
+  return (parts||[]).filter(p=>p&&!p.thought&&typeof p.text==='string').map(p=>p.text).join('');
+}
+
 function updateStreamingDOM(tid,mid,text){
   const el=document.querySelector(`.txt[data-tid="${tid}"][data-mid="${mid}"]`);
   if(el){
@@ -602,11 +860,19 @@ function updateStreamingDOM(tid,mid,text){
     if(sc&&sc.scrollHeight-sc.scrollTop-sc.clientHeight<140)sc.scrollTop=sc.scrollHeight;
   }
 }
+function updateStatusDOM(tid,mid,statusText){
+  const el=document.querySelector(`.txt[data-tid="${tid}"][data-mid="${mid}"]`);
+  if(el){
+    el.replaceChildren(h('span',{class:'typing'},h('i',{class:'pulse'}),statusText));
+  }
+}
 
-async function callGemini(sys,turns,signal,onChunk){
+async function callGeminiOnce(sys,turns,model,thinkingLevel,signal,onChunk){
   const key=(localStorage.getItem(KEY_GEM)||'').trim();
-  if(!key)throw new Error('No Gemini API key saved. Open AI settings to paste your Google AI Studio key.');
-  const model=activeGemModel();
+  if(!key){
+    const err=new Error('No Gemini API key saved. Open AI settings to paste your Google AI Studio key.');
+    err.retryable=false;throw err;
+  }
   const contents=turns.map(turn=>{
     const parts=[];
     if(turn.text)parts.push({text:turn.text});
@@ -617,61 +883,119 @@ async function callGemini(sys,turns,signal,onChunk){
     if(!parts.length)parts.push({text:' '});
     return {role:turn.role,parts};
   });
-  const body=JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents});
+  const payloadObj={systemInstruction:{parts:[{text:sys}]},contents};
+  const tc=buildThinkingConfig(model,thinkingLevel);
+  if(tc)payloadObj.generationConfig={thinkingConfig:tc};
+  const body=JSON.stringify(payloadObj);
   const base=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}`;
 
   const parseErr=async res=>{
     let detail='';
     try{const j=await res.json();detail=j&&j.error&&j.error.message?' '+j.error.message:''}catch(_){}
-    return new Error(`Gemini error (${res.status}).${detail} Check your key and model in AI settings.`);
+    const info=modelInfo(model);
+    let hint=' Check your key and model in AI settings.';
+    if(res.status===503)hint=' Temporary server congestion on this model.';
+    else if(res.status===429)hint=info.paid?' This paid model requires billing enabled in Google AI Studio, or you hit a rate limit.':' Rate limit reached — wait a moment or try Flash-Lite.';
+    else if(res.status===403||res.status===400&&info.paid)hint=' This model may require billing enabled on your AI Studio project.';
+    return makeApiError(`Gemini error (${res.status}).${detail}${hint}`,res.status,parseRetryAfter(res));
   };
 
   if(onChunk){
+    let r;
     try{
-      const r=await fetch(`${base}:streamGenerateContent?alt=sse`,{
+      r=await fetch(`${base}:streamGenerateContent?alt=sse`,{
         method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body,signal
       });
-      if(!r.ok)throw await parseErr(r);
-      if(r.body){
-        const reader=r.body.getReader();
-        const dec=new TextDecoder();
-        let buf='',full='';
-        while(true){
-          const {value,done}=await reader.read();
-          if(done)break;
-          buf+=dec.decode(value,{stream:true});
-          const lines=buf.split(/\r?\n/);
-          buf=lines.pop()||'';
-          for(const line of lines){
-            if(!line.startsWith('data:'))continue;
-            const payload=line.slice(5).trim();
-            if(!payload||payload==='[DONE]')continue;
-            try{
-              const j=JSON.parse(payload);
-              const piece=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(p=>p.text||'').join('');
-              if(piece){full+=piece;onChunk(full)}
-            }catch(_){}
-          }
-        }
-        if(full.trim())return full.trim();
-      }
     }catch(e){
       if(e.name==='AbortError')throw e;
-      if(/^Gemini error/.test(e.message))throw e;
-      /* fall through to non-streaming endpoint */
+      throw makeApiError('Network error reaching Gemini. Check your connection.',0);
+    }
+    if(!r.ok)throw await parseErr(r);
+    if(r.body){
+      const reader=r.body.getReader();
+      const dec=new TextDecoder();
+      let buf='',full='';
+      while(true){
+        const {value,done}=await reader.read();
+        if(done)break;
+        buf+=dec.decode(value,{stream:true});
+        const lines=buf.split(/\r?\n/);
+        buf=lines.pop()||'';
+        for(const line of lines){
+          if(!line.startsWith('data:'))continue;
+          const payload=line.slice(5).trim();
+          if(!payload||payload==='[DONE]')continue;
+          try{
+            const j=JSON.parse(payload);
+            const piece=extractVisibleText(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts);
+            if(piece){full+=piece;onChunk(full)}
+          }catch(_){}
+        }
+      }
+      if(full.trim())return full.trim();
     }
   }
 
-  const r=await fetch(`${base}:generateContent`,{
-    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body,signal
-  });
+  let r;
+  try{
+    r=await fetch(`${base}:generateContent`,{
+      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body,signal
+    });
+  }catch(e){
+    if(e.name==='AbortError')throw e;
+    throw makeApiError('Network error reaching Gemini. Check your connection.',0);
+  }
   if(!r.ok)throw await parseErr(r);
   const j=await r.json();
-  const txt=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(p=>p.text||'').join('').trim();
+  const txt=extractVisibleText(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts).trim();
   return txt||'(empty reply)';
 }
 
-async function callOpenAI(sys,turns,signal,onChunk){
+async function callGemini(sys,turns,{tid,signal,onChunk,onStatus,modelOverride,isSummary}={}){
+  const pref=getEffectivePref(tid);
+  let chosenModel=modelOverride||pref.model||'auto';
+  let chosenThinking=pref.thinking||'auto';
+  let wasAuto=false;
+
+  if(chosenModel==='auto'){
+    wasAuto=true;
+    const routed=routeAutoModel(tid,turns,isSummary);
+    chosenModel=routed.model;
+    if(chosenThinking==='auto')chosenThinking=routed.thinking;
+  }else if(chosenModel==='__custom__'){
+    chosenModel=(S.settings.gemCustomModel||'').trim()||'gemini-4-hydrogen';
+  }
+
+  const effThinking=clampThinkingLevel(chosenModel,chosenThinking);
+
+  try{
+    const text=await withBackoff(
+      ()=>callGeminiOnce(sys,turns,chosenModel,effThinking,signal,onChunk),
+      {maxRetries:3,signal,onStatus}
+    );
+    return {text,modelUsed:chosenModel,thinkingUsed:effThinking||modelInfo(chosenModel).defLevel,wasAuto,fellBack:false};
+  }catch(err){
+    if(err&&err.name==='AbortError')throw err;
+    const shouldFallback=S.settings.autoFallback!==false&&!modelOverride&&chosenModel!==FALLBACK_GEM_MODEL&&RETRYABLE_STATUS.has(err.status);
+    if(shouldFallback){
+      if(onStatus)onStatus(`${modelInfo(chosenModel).short} busy — trying Flash-Lite…`);
+      try{
+        const fbThink=clampThinkingLevel(FALLBACK_GEM_MODEL,chosenThinking);
+        const text=await withBackoff(
+          ()=>callGeminiOnce(sys,turns,FALLBACK_GEM_MODEL,fbThink,signal,onChunk),
+          {maxRetries:1,signal,onStatus}
+        );
+        return {text,modelUsed:FALLBACK_GEM_MODEL,thinkingUsed:fbThink||'minimal',wasAuto,fellBack:true};
+      }catch(fbErr){
+        if(fbErr&&fbErr.name==='AbortError')throw fbErr;
+        throw err;
+      }
+    }
+    throw err;
+  }
+}
+
+async function callOpenAIOnce(sys,turns,signal,onChunk){
   const url=(S.settings.oaiUrl||'https://api.openai.com/v1').replace(/\/+$/,'')+'/chat/completions';
   const key=(localStorage.getItem(KEY_OAI)||'').trim();
   const model=(S.settings.oaiModel||'gpt-4o-mini').trim();
@@ -696,46 +1020,38 @@ async function callOpenAI(sys,turns,signal,onChunk){
   const parseErr=async res=>{
     let detail='';
     try{const j=await res.json();detail=j&&j.error&&j.error.message?' '+j.error.message:''}catch(_){}
-    return new Error(`API error (${res.status}).${detail} Check endpoint, model, and key in AI settings.`);
+    return makeApiError(`API error (${res.status}).${detail} Check endpoint, model, and key in AI settings.`,res.status,parseRetryAfter(res));
   };
 
   if(onChunk){
-    try{
-      const r=await fetch(url,{method:'POST',headers,body:JSON.stringify({model,messages,stream:true}),signal});
-      if(!r.ok)throw await parseErr(r);
-      if(r.body){
-        const reader=r.body.getReader();
-        const dec=new TextDecoder();
-        let buf='',full='';
-        while(true){
-          const {value,done}=await reader.read();
-          if(done)break;
-          buf+=dec.decode(value,{stream:true});
-          const lines=buf.split(/\r?\n/);
-          buf=lines.pop()||'';
-          for(const line of lines){
-            if(!line.startsWith('data:'))continue;
-            const payload=line.slice(5).trim();
-            if(!payload||payload==='[DONE]')continue;
-            try{
-              const j=JSON.parse(payload);
-              const piece=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;
-              if(piece){full+=piece;onChunk(full)}
-            }catch(_){}
-          }
+    let r;
+    try{r=await fetch(url,{method:'POST',headers,body:JSON.stringify({model,messages,stream:true}),signal})}
+    catch(e){if(e.name==='AbortError')throw e;throw makeApiError('Network error reaching API endpoint.',0)}
+    if(!r.ok)throw await parseErr(r);
+    if(r.body){
+      const reader=r.body.getReader();const dec=new TextDecoder();let buf='',full='';
+      while(true){
+        const {value,done}=await reader.read();if(done)break;
+        buf+=dec.decode(value,{stream:true});
+        const lines=buf.split(/\r?\n/);buf=lines.pop()||'';
+        for(const line of lines){
+          if(!line.startsWith('data:'))continue;
+          const payload=line.slice(5).trim();if(!payload||payload==='[DONE]')continue;
+          try{const j=JSON.parse(payload);const piece=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(piece){full+=piece;onChunk(full)}}catch(_){}
         }
-        if(full.trim())return full.trim();
       }
-    }catch(e){
-      if(e.name==='AbortError')throw e;
-      if(/^API error/.test(e.message))throw e;
+      if(full.trim())return {text:full.trim(),modelUsed:model};
     }
   }
-
-  const r=await fetch(url,{method:'POST',headers,body:JSON.stringify({model,messages,stream:false}),signal});
+  let r;
+  try{r=await fetch(url,{method:'POST',headers,body:JSON.stringify({model,messages,stream:false}),signal})}
+  catch(e){if(e.name==='AbortError')throw e;throw makeApiError('Network error reaching API endpoint.',0)}
   if(!r.ok)throw await parseErr(r);
   const j=await r.json();
-  return (j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'').trim()||'(empty reply)';
+  return {text:(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'').trim()||'(empty reply)',modelUsed:model};
+}
+async function callOpenAI(sys,turns,{signal,onChunk,onStatus}={}){
+  return withBackoff(()=>callOpenAIOnce(sys,turns,signal,onChunk),{maxRetries:2,signal,onStatus});
 }
 
 const KB={
@@ -769,13 +1085,10 @@ async function callDemo(id,mode,signal,onChunk){
     text+='\n\nTip: Highlight any phrase in this reply to open a nested sub-branch, or click Summarise to bring findings back to the parent thread.';
   }
   if(onChunk){
-    const words=text.split(' ');
-    let out='';
+    const words=text.split(' ');let out='';
     for(let i=0;i<words.length;i++){
       if(signal&&signal.aborted)throw new DOMException('Aborted','AbortError');
-      out+=(i?' ':'')+words[i];
-      onChunk(out);
-      await new Promise(r=>setTimeout(r,18));
+      out+=(i?' ':'')+words[i];onChunk(out);await new Promise(r=>setTimeout(r,18));
     }
     return out;
   }
@@ -783,41 +1096,262 @@ async function callDemo(id,mode,signal,onChunk){
   return text;
 }
 
-async function runAIForThread(tid,pm){
+async function runAIForThread(tid,pm,modelOverride){
   const ctrl=new AbortController();
   controllers[tid]=ctrl;
   busy[tid]=true;
   save();renderAll();
   const onChunk=txt=>{pm.text=txt;updateStreamingDOM(tid,pm.id,txt)};
+  const onStatus=st=>{pm.statusText=st;updateStatusDOM(tid,pm.id,st)};
   try{
-    let reply='';
     if(AI.kind==='gemini'){
       const {sys,turns}=buildConversationPayload(tid);
-      reply=await callGemini(sys,turns,ctrl.signal,onChunk);
+      const res=await callGemini(sys,turns,{tid,signal:ctrl.signal,onChunk,onStatus,modelOverride});
+      pm.text=res.text;
+      const shortM=modelInfo(res.modelUsed).short;
+      const shortT=thinkingInfo(res.thinkingUsed).short;
+      pm.model=(res.wasAuto?'Auto → ':'')+shortM+(shortT&&shortT!=='Auto'?' · '+shortT:'');
+      if(res.fellBack)toast(`Used ${shortM} automatically due to high demand`);
     }else if(AI.kind==='openai'){
       const {sys,turns}=buildConversationPayload(tid);
-      reply=await callOpenAI(sys,turns,ctrl.signal,onChunk);
+      const res=await callOpenAI(sys,turns,{signal:ctrl.signal,onChunk,onStatus});
+      pm.text=res.text;
+      pm.model=res.modelUsed;
     }else{
-      reply=await callDemo(tid,'chat',ctrl.signal,onChunk);
+      pm.text=await callDemo(tid,'chat',ctrl.signal,onChunk);
     }
-    pm.text=reply;
   }catch(e){
     if(e&&e.name==='AbortError'){
       pm.text=(pm.text?pm.text+'\n\n[Generation stopped]':'[Generation stopped]');
     }else{
       pm.text=(e&&e.message)?e.message:String(e||'Request failed. Check your connection and AI settings.');
       pm.error=true;
+      pm.errStatus=e&&e.status||0;
     }
   }finally{
-    delete pm.pending;
-    delete busy[tid];
-    delete controllers[tid];
+    delete pm.pending;delete pm.statusText;delete busy[tid];delete controllers[tid];
     touchChat();save();renderAll();
   }
 }
+function stopGeneration(tid){if(controllers[tid])controllers[tid].abort()}
 
-function stopGeneration(tid){
-  if(controllers[tid])controllers[tid].abort();
+/* ---------- Gemini-style Model + Thinking Level Popover ---------- */
+let menuState=null;
+
+function closeModelMenu(){
+  $('#modelMenu').classList.add('hidden');
+  $('#modelMenu').replaceChildren();
+  menuState=null;
+}
+
+function updateModelTriggerBtn(btn,tid){
+  if(!btn)return;
+  if(AI.kind==='openai'){
+    btn.className='model-trigger';
+    btn.replaceChildren(h('span',{class:'mt-name'},clip(S.settings.oaiModel||'OpenAI',18)),svgIco(ICONS.chevDown));
+    btn.onclick=settingsDlg;
+    return;
+  }
+  const pref=getEffectivePref(tid);
+  const m=modelInfo(pref.model);
+  const th=thinkingInfo(pref.thinking);
+  const isOverridden=!S.settings.useGlobalEverywhere&&(pref.source==='branch'||pref.source==='chat');
+  btn.className='model-trigger'+(m.paid?' is-paid':'');
+  btn.replaceChildren(
+    isOverridden?h('i',{class:'mt-scope',title:`Custom override for this ${pref.source}`}):null,
+    m.paid?svgIco(ICONS.lock):null,
+    h('span',{class:'mt-name'},m.short),
+    pref.thinking!=='auto'?h('span',{class:'mt-th'},th.short):null,
+    svgIco(ICONS.chevDown)
+  );
+  btn.onclick=e=>{
+    e.stopPropagation();
+    if(menuState&&menuState.anchorEl===btn){closeModelMenu();return}
+    openModelMenu(btn,tid);
+  };
+}
+
+function selectModelWithGuard(modelId,scope,tid){
+  const info=modelInfo(modelId);
+  const apply=()=>{
+    setScopedPref(scope,tid,{model:modelId});
+    renderModelMenu();
+    toast(`${info.short} active (${S.settings.useGlobalEverywhere?'Global':scope})`);
+  };
+  if(info.paid&&!S.settings.paidConfirmed){
+    closeModelMenu();
+    const skip=h('input',{type:'checkbox'});
+    showModal(h('div',{class:'dlg',role:'dialog','aria-label':'Paid API model warning'},
+      h('h2',null,`Switch to ${info.short} (Paid API)?`),
+      h('p',null,`${info.short} (${info.id}) is not included in the Google AI Studio API free tier. Calls to this model require billing enabled in AI Studio and incur pay-as-you-go charges.`),
+      h('label',{class:'chk'},skip,h('span',null,'Don’t warn me again when choosing paid models')),
+      h('div',{class:'row'},
+        h('button',{class:'btn',onclick:hideModal},'Keep Free Model'),
+        h('button',{class:'btn primary',onclick:()=>{
+          if(skip.checked)S.settings.paidConfirmed=true;
+          hideModal();
+          setScopedPref(scope,tid,{model:modelId});
+          toast(`${info.short} selected (Paid API)`);
+        }},`Use ${info.short}`)
+      )
+    ));
+    return;
+  }
+  apply();
+}
+
+function openModelMenu(anchorEl,tid){
+  const isBranch=!!(tid&&T(tid)&&T(tid).parentId);
+  const defaultScope=S.settings.useGlobalEverywhere?'global':(isBranch?'branch':'chat');
+  menuState={anchorEl,tid,isBranch,scope:defaultScope,showThink:false};
+  renderModelMenu();
+}
+
+function positionModelMenu(){
+  if(!menuState)return;
+  const menu=$('#modelMenu');
+  const rc=menuState.anchorEl.getBoundingClientRect();
+  menu.style.visibility='hidden';
+  menu.classList.remove('hidden');
+  const mw=menu.offsetWidth,mh=menu.offsetHeight;
+  const pad=10;
+  let left=rc.right-mw;
+  if(left<pad)left=Math.min(window.innerWidth-mw-pad,rc.left);
+  if(left<pad)left=pad;
+  let top=rc.top-mh-8;
+  if(top<pad)top=Math.min(window.innerHeight-mh-pad,rc.bottom+8);
+  if(top<pad)top=pad;
+  menu.style.left=left+'px';
+  menu.style.top=top+'px';
+  menu.style.visibility='visible';
+}
+
+function renderModelMenu(){
+  if(!menuState)return;
+  const {tid,isBranch,scope,showThink}=menuState;
+  const pref=getEffectivePref(tid);
+  const curModel=pref.model||'auto';
+  const curThink=pref.thinking||'auto';
+  const curModelInfo=modelInfo(curModel);
+  const globalLock=!!S.settings.useGlobalEverywhere;
+
+  const menu=$('#modelMenu');
+  const mainCard=h('div',{class:'mm-card'});
+
+  // Scope header (Per-Branch / Per-Chat / Global) + Global sync toggle
+  const scopeBar=h('div',{class:'mm-scope-bar'});
+  if(!globalLock){
+    const scopes=isBranch?[['branch','This branch'],['chat','This chat'],['global','Global']]:[['chat','This chat'],['global','Global']];
+    const tabs=h('div',{class:'mm-scope-tabs'},scopes.map(([val,lbl])=>
+      h('button',{class:scope===val?'on':'',onclick:e=>{e.stopPropagation();menuState.scope=val;renderModelMenu()}},lbl)
+    ));
+    const hasOverride=(scope==='branch'&&T(tid)&&T(tid).aiPref)||(scope==='chat'&&C().aiPref);
+    scopeBar.append(
+      h('div',{class:'mm-scope-row'},
+        h('span',{class:'sec-lbl'},'Apply to'),
+        hasOverride?h('button',{class:'btn ghost sm',style:'padding:1px 6px;font-size:11px',onclick:e=>{e.stopPropagation();clearScopedPref(scope,tid);renderModelMenu();toast('Reset to inherited setting')}},'Reset'):null
+      ),
+      tabs
+    );
+  }else{
+    scopeBar.append(h('div',{class:'mm-scope-row'},h('span',{class:'sec-lbl'},'Global sync active'),h('span',{class:'tag'},'All chats')));
+  }
+  mainCard.append(scopeBar);
+
+  // Model list (Gemini-style)
+  const freeModels=MODEL_CATALOG.filter(m=>!m.paid);
+  const paidModels=MODEL_CATALOG.filter(m=>m.paid);
+
+  const buildModelRow=m=>{
+    const sel=curModel===m.id;
+    const leftIcon=sel?svgIco(ICONS.check):(m.paid?svgIco(ICONS.lock):(m.id==='auto'?svgIco(ICONS.sparkle):null));
+    return h('button',{class:'mm-item'+(sel?' selected':'')+(m.paid?' is-paid':''),onclick:e=>{e.stopPropagation();selectModelWithGuard(m.id,scope,tid)}},
+      h('span',{class:'mm-l'},leftIcon),
+      h('div',{class:'mm-b'},
+        h('div',{class:'mm-t'},
+          h('span',null,m.title),
+          m.paid?h('span',{class:'tag paid'},'Paid API'):(m.id!=='auto'?h('span',{class:'tag free'},'Free'):null)
+        ),
+        h('div',{class:'mm-s'},m.sub)
+      )
+    );
+  };
+
+  freeModels.forEach(m=>mainCard.append(buildModelRow(m)));
+  mainCard.append(h('div',{class:'mm-div'}));
+  paidModels.forEach(m=>mainCard.append(buildModelRow(m)));
+
+  if(S.settings.gemCustomModel&&S.settings.gemCustomModel.trim()){
+    const cm=modelInfo('__custom__');
+    const sel=curModel==='__custom__';
+    mainCard.append(h('button',{class:'mm-item'+(sel?' selected':''),onclick:e=>{e.stopPropagation();selectModelWithGuard('__custom__',scope,tid)}},
+      h('span',{class:'mm-l'},sel?svgIco(ICONS.check):null),
+      h('div',{class:'mm-b'},h('div',{class:'mm-t'},'Custom model'),h('div',{class:'mm-s'},cm.sub))
+    ));
+  }
+
+  // Thinking level trigger row (matches Gemini screenshot)
+  const thinkBtn=h('button',{class:'mm-think-btn'+(showThink?' open':''),onclick:e=>{e.stopPropagation();menuState.showThink=!menuState.showThink;renderModelMenu()}},
+    h('span',null,'Thinking level'),
+    h('span',{class:'mm-think-val'},thinkingInfo(curThink).title),
+    svgIco(showThink&&isPhone()?ICONS.chevDown:ICONS.chevRight)
+  );
+  mainCard.append(thinkBtn);
+
+  // Build thinking level items (used in desktop flyout OR mobile inline drawer)
+  const buildThinkItems=()=>{
+    return THINKING_LEVELS.map(lv=>{
+      const sel=curThink===lv.id;
+      const supported=curModel==='auto'||lv.id==='auto'||curModelInfo.levels.includes(lv.id);
+      const mapped=supported?null:clampThinkingLevel(curModel,lv.id);
+      return h('button',{class:'mm-item'+(sel?' selected':'')+(supported?'':' dim'),onclick:e=>{
+        e.stopPropagation();
+        setScopedPref(scope,tid,{thinking:lv.id});
+        renderModelMenu();
+        toast(`Thinking: ${lv.title}`+(mapped?` (uses ${mapped} on ${curModelInfo.short})`:''));
+      }},
+        h('span',{class:'mm-l'},sel?svgIco(ICONS.check):null),
+        h('div',{class:'mm-b'},
+          h('div',{class:'mm-t'},lv.title),
+          h('div',{class:'mm-s'},supported?lv.sub:`Auto-maps to ${mapped} on ${curModelInfo.short}`)
+        )
+      );
+    });
+  };
+
+  // Mobile inline thinking submenu
+  if(isPhone()&&showThink){
+    const inl=h('div',{class:'mm-inline-sub open'},buildThinkItems());
+    mainCard.append(inl);
+  }
+
+  // Global sync toggle at bottom
+  const globChk=h('input',{type:'checkbox',checked:globalLock,onchange:e=>{
+    e.stopPropagation();
+    S.settings.useGlobalEverywhere=e.target.checked;
+    menuState.scope=e.target.checked?'global':(isBranch?'branch':'chat');
+    save();renderAll();renderModelMenu();
+    toast(e.target.checked?'Global mode ON — same model across all chats':'Per-chat & per-branch selection enabled');
+  }});
+  mainCard.append(
+    h('div',{class:'mm-div'}),
+    h('label',{class:'mm-toggle-row',onclick:e=>e.stopPropagation()},
+      h('span',null,'Use same model globally'),
+      globChk
+    )
+  );
+
+  // Desktop flyout thinking submenu (right side, matching Gemini screenshot)
+  let subCard=null;
+  if(!isPhone()&&showThink){
+    subCard=h('div',{class:'mm-card mm-sub'},
+      ...buildThinkItems(),
+      h('div',{class:'mm-note'},'Gemini 4 supports Low–High (+xHigh on 4 Hydrogen / 4 Neon). Flash-Lite also supports Minimal.')
+    );
+  }
+
+  menu.replaceChildren(mainCard,subCard);
+  positionModelMenu();
 }
 
 /* ---------- attachments ---------- */
@@ -852,13 +1386,14 @@ function toast(msg,action){
   if(action)e.append(h('button',{onclick:()=>{e.classList.add('hidden');action.fn()}},action.label));
   e.classList.remove('hidden');
   clearTimeout(toast.t);
-  toast.t=setTimeout(()=>e.classList.add('hidden'),action?5500:2600);
+  toast.t=setTimeout(()=>e.classList.add('hidden'),action?5500:3000);
 }
 async function copyText(s){
   try{await navigator.clipboard.writeText(s);toast('Copied to clipboard')}
   catch(_){toast('Copy failed — select and copy manually')}
 }
 function createNewChat(){
+  closeModelMenu();
   const c=newChatObj('New chat');
   S.chats[c.id]=c;
   S.activeChatId=c.id;
@@ -870,10 +1405,10 @@ function createNewChat(){
 }
 function switchChat(cid){
   if(!S.chats[cid])return;
+  closeModelMenu();
   S.activeChatId=cid;
   S.ui.activeId=null;
-  editing=null;
-  mapT=null;
+  editing=null;mapT=null;
   if(isPhone())S.ui.sbOpen=false;
   save();renderAll();
 }
@@ -896,18 +1431,14 @@ function deleteChat(cid){
     ()=>{
       delete S.chats[cid];
       const rem=Object.keys(S.chats);
-      if(!rem.length){
-        const fresh=newChatObj('New chat');
-        S.chats[fresh.id]=fresh;
-        S.activeChatId=fresh.id;
-      }else if(S.activeChatId===cid){
-        S.activeChatId=rem.sort((a,b)=>(S.chats[b].updatedAt||0)-(S.chats[a].updatedAt||0))[0];
-      }
+      if(!rem.length){const fresh=newChatObj('New chat');S.chats[fresh.id]=fresh;S.activeChatId=fresh.id}
+      else if(S.activeChatId===cid){S.activeChatId=rem.sort((a,b)=>(S.chats[b].updatedAt||0)-(S.chats[a].updatedAt||0))[0]}
       S.ui.activeId=null;mapT=null;save();renderAll();toast('Chat deleted');
     }
   );
 }
 function loadDemoChat(){
+  closeModelMenu();
   const {chat,firstBranchId}=buildDemoChat();
   S.chats[chat.id]=chat;
   S.activeChatId=chat.id;
@@ -919,13 +1450,14 @@ function loadDemoChat(){
 
 function openThread(id){
   const t=T(id);if(!t)return;
+  closeModelMenu();
   if(t.status!=='open')t.status='open';
   let p=t.parentId;while(p&&T(p)){T(p).collapsed=false;p=T(p).parentId}
   if(id==='main'&&S.ui.view==='chat')S.ui.activeId=null;else S.ui.activeId=id;
   if(isPhone())S.ui.sbOpen=false;
   save();renderAll();
 }
-function closePanel(){S.ui.activeId=null;save();renderAll()}
+function closePanel(){closeModelMenu();S.ui.activeId=null;save();renderAll()}
 function minimize(id){
   const t=T(id);t.status='min';
   if(S.ui.activeId===id)S.ui.activeId=(t.parentId&&t.parentId!=='main')?t.parentId:null;
@@ -957,6 +1489,7 @@ async function createBranch(pid,sel,q){
 async function send(tid,text,atts){
   const t=T(tid);text=(text||'').trim();atts=(atts||[]).slice();
   if((!text&&!atts.length)||busy[tid])return;
+  closeModelMenu();
   if(tid==='main'&&t.msgs.length===0&&C().title==='New chat'&&text){
     const autoTitle=clip(text.replace(/\s+/g,' '),36);
     C().title=autoTitle;t.title=autoTitle;
@@ -980,7 +1513,7 @@ function confirmAnchorNote(n,ok){
   confirmDlg('Branches linked to this text',`${n} branch${n>1?'es':''} opened from text here or below. Those branches stay safe in the sidebar and map, but their inline highlight will detach.`,'Continue',ok);
 }
 
-async function regenerate(tid,aiMsgId){
+async function regenerate(tid,aiMsgId,modelOverride){
   const t=T(tid);const idx=t.msgs.findIndex(m=>m.id===aiMsgId);
   if(idx<0||t.msgs[idx].role!=='ai'||busy[tid])return;
   const affected=branchesAnchoredFrom(tid,idx);
@@ -988,7 +1521,7 @@ async function regenerate(tid,aiMsgId){
     t.msgs=t.msgs.slice(0,idx);
     const pm={id:uid('m'),role:'ai',text:'',pending:true,t:Date.now()};
     t.msgs.push(pm);
-    await runAIForThread(tid,pm);
+    await runAIForThread(tid,pm,modelOverride);
   };
   if(affected.length)confirmAnchorNote(affected.length,go);else await go();
 }
@@ -1026,20 +1559,15 @@ function deleteMessage(tid,mid){
     toast(count>1?'Prompt and reply deleted':'Message deleted',{
       label:'Undo',
       fn:()=>{
-        const cur=T(tid);
-        if(!cur)return;
+        const cur=T(tid);if(!cur)return;
         cur.msgs.splice(Math.min(idx,cur.msgs.length),0,...removed);
         touchChat();save();renderAll();
       }
     });
   };
+  if(!nextIsPairedAI&&!ownBranches.length){execDelete(1);return}
 
-  if(!nextIsPairedAI&&!ownBranches.length){
-    execDelete(1);
-    return;
-  }
-
-  const body=h('div',{class:'dlg',role:'dialog','aria-label':'Delete message'},
+  showModal(h('div',{class:'dlg',role:'dialog','aria-label':'Delete message'},
     h('h2',null,msg.role==='user'?'Delete prompt?':'Delete message?'),
     nextIsPairedAI?h('p',null,'This prompt has a reply right below it. You can delete just this prompt or delete the prompt together with its reply.'):null,
     pairBranches.length?h('p',null,`${pairBranches.length} branch${pairBranches.length>1?'es are':' is'} anchored to this text. Deleting it keeps those branches in the sidebar and map, but removes the inline highlight.`):null,
@@ -1048,8 +1576,7 @@ function deleteMessage(tid,mid){
       nextIsPairedAI?h('button',{class:'btn',onclick:()=>{hideModal();execDelete(1)}},'Prompt only'):null,
       h('button',{class:'btn primary',style:'background:var(--danger);border-color:var(--danger);color:#fff',onclick:()=>{hideModal();execDelete(nextIsPairedAI?2:1)}},nextIsPairedAI?'Delete prompt & reply':'Delete message')
     )
-  );
-  showModal(body);
+  ));
 }
 
 async function summarise(id){
@@ -1060,8 +1587,8 @@ async function summarise(id){
   const sys='Summarise this side-branch discussion so the useful findings can be transferred back to the parent conversation. Write 3 to 5 concise bullet points starting with "- ", then one final line starting with "Takeaway:". Plain text only.';
   const turns=[{role:'user',text:`Branch "${t.title}"`+(t.anchor?` (from "${t.anchor.text}")`:'')+`:\n${own}`+(sub?`\n\n${sub}`:''),atts:[]}];
   try{
-    if(AI.kind==='gemini')t.summary=await callGemini(sys,turns);
-    else if(AI.kind==='openai')t.summary=await callOpenAI(sys,turns);
+    if(AI.kind==='gemini'){const res=await callGemini(sys,turns,{tid:id,isSummary:true});t.summary=res.text}
+    else if(AI.kind==='openai'){const res=await callOpenAI(sys,turns,{});t.summary=res.text}
     else t.summary=await callDemo(id,'summary');
   }catch(e){toast('Summary failed: '+(e.message||e))}
   delete busy['s'+id];touchChat();save();renderAll();
@@ -1108,7 +1635,7 @@ function jumpToSource(id){
 }
 
 /* ---------- dialogs ---------- */
-function showModal(node){const m=$('#modal');m.replaceChildren(node);m.classList.remove('hidden');m.onclick=e=>{if(e.target===m)hideModal()}}
+function showModal(node){closeModelMenu();const m=$('#modal');m.replaceChildren(node);m.classList.remove('hidden');m.onclick=e=>{if(e.target===m)hideModal()}}
 function hideModal(){$('#modal').classList.add('hidden')}
 function confirmDlg(title,body,okLabel,ok){
   showModal(h('div',{class:'dlg',role:'dialog','aria-label':title},
@@ -1131,21 +1658,27 @@ function settingsDlg(){
 
   const gemKey=h('input',{type:'password',placeholder:'Paste Google AI Studio key (saved locally only)',value:localStorage.getItem(KEY_GEM)||'',autocomplete:'off'});
   const gemMod=h('select',null,[
-    ['gemini-2.5-flash','gemini-2.5-flash (fast, free tier)'],
-    ['gemini-2.5-pro','gemini-2.5-pro (deep reasoning)'],
-    ['gemini-2.5-flash-lite','gemini-2.5-flash-lite (lightweight)'],
-    ['gemini-2.0-flash','gemini-2.0-flash'],
+    ...MODEL_CATALOG.map(m=>[m.id,`${m.title} — ${m.sub}${m.paid?' [Paid API]':' [Free]'}`]),
     ['__custom__','Custom model ID…']
   ].map(([v,l])=>h('option',{value:v},l)));
-  gemMod.value=GEM_MODELS.includes(S.settings.gemModel)?S.settings.gemModel:'__custom__';
-  const gemCustom=h('input',{type:'text',placeholder:'e.g. gemini-2.5-flash-preview-05-20',value:GEM_MODELS.includes(S.settings.gemModel)?(S.settings.gemCustomModel||''):S.settings.gemModel});
+  const knownIds=[...MODEL_CATALOG.map(m=>m.id),'__custom__'];
+  gemMod.value=knownIds.includes(S.settings.gemModel)?S.settings.gemModel:'__custom__';
+
+  const gemCustom=h('input',{type:'text',placeholder:'e.g. gemma-4-31b-it',value:knownIds.includes(S.settings.gemModel)?(S.settings.gemCustomModel||''):S.settings.gemModel});
   const gemCustomWrap=h('div',{class:gemMod.value==='__custom__'?'':'hidden'},h('label',null,'Custom Gemini model ID'),gemCustom);
   gemMod.onchange=()=>gemCustomWrap.classList.toggle('hidden',gemMod.value!=='__custom__');
+
+  const thinkSel=h('select',null,THINKING_LEVELS.map(x=>h('option',{value:x.id},`${x.title} — ${x.sub}`)));
+  thinkSel.value=S.settings.thinkingLevel||'auto';
+
+  const globToggle=h('input',{type:'checkbox',checked:!!S.settings.useGlobalEverywhere});
+  const autoFb=h('input',{type:'checkbox',checked:S.settings.autoFallback!==false});
+  const paidWarn=h('input',{type:'checkbox',checked:!S.settings.paidConfirmed});
 
   const oaiPreset=h('select',null,[
     ['','Choose preset (optional)…'],
     ['https://api.openai.com/v1|gpt-4o-mini','OpenAI (gpt-4o-mini)'],
-    ['https://openrouter.ai/api/v1|google/gemini-2.5-flash','OpenRouter'],
+    ['https://openrouter.ai/api/v1|google/gemini-4-hydrogen','OpenRouter'],
     ['https://api.groq.com/openai/v1|llama-3.3-70b-versatile','Groq (Llama 3.3 70B)'],
     ['http://localhost:11434/v1|llama3.2','Ollama (local localhost:11434)']
   ].map(([v,l])=>h('option',{value:v},l)));
@@ -1155,9 +1688,16 @@ function settingsDlg(){
   oaiPreset.onchange=()=>{if(!oaiPreset.value)return;const [u,m]=oaiPreset.value.split('|');oaiUrl.value=u;oaiMod.value=m};
 
   const gemBox=h('div',{class:'card-box'},
-    h('div',{class:'sec-lbl',style:'margin-bottom:4px'},'Google Gemini'),
+    h('div',{class:'sec-lbl',style:'margin-bottom:4px'},'Google Gemini (Global Defaults)'),
     h('label',null,'Gemini API key'),gemKey,
-    h('label',null,'Model'),gemMod,gemCustomWrap
+    h('div',{class:'grid2'},
+      h('div',null,h('label',null,'Default model'),gemMod),
+      h('div',null,h('label',null,'Default thinking level'),thinkSel)
+    ),
+    gemCustomWrap,
+    h('label',{class:'chk'},globToggle,h('span',null,'Use global model & thinking level for all chats and branches (override per-chat picks)')),
+    h('label',{class:'chk'},autoFb,h('span',null,'Auto-retry 503/429 spikes and fall back to Flash-Lite if busy')),
+    h('label',{class:'chk'},paidWarn,h('span',null,'Ask for confirmation before switching to Paid API models (4 Neon / 4 Carbon)'))
   );
   const oaiBox=h('div',{class:'card-box'},
     h('div',{class:'sec-lbl',style:'margin-bottom:4px'},'OpenAI-Compatible Endpoint'),
@@ -1171,7 +1711,7 @@ function settingsDlg(){
 
   showModal(h('div',{class:'dlg',role:'dialog','aria-label':'AI settings'},
     h('h2',null,'AI settings'),
-    h('p',null,'Branchwork sends native multi-turn history (ancestor path up to each branch point + attachments) directly from your browser. Keys stay in browser localStorage and are never included in exported JSON backups.'),
+    h('p',null,'You can switch models and thinking levels anytime from the composer menu in any chat or branch. Keys stay strictly in browser localStorage and are never exported.'),
     h('label',null,'Active provider'),prov,
     gemBox,oaiBox,
     h('div',{class:'row'},
@@ -1179,7 +1719,12 @@ function settingsDlg(){
       h('button',{class:'btn primary',onclick:()=>{
         S.settings.provider=prov.value;
         S.settings.gemModel=gemMod.value;
+        S.settings.thinkingLevel=thinkSel.value;
         S.settings.gemCustomModel=gemCustom.value.trim();
+        S.settings.useGlobalEverywhere=globToggle.checked;
+        S.settings.autoFallback=autoFb.checked;
+        S.settings.paidConfirmed=!paidWarn.checked;
+        S.settings.migratedV4=true;
         S.settings.oaiUrl=oaiUrl.value.trim()||'https://api.openai.com/v1';
         S.settings.oaiModel=oaiMod.value.trim()||'gpt-4o-mini';
         try{
@@ -1187,7 +1732,7 @@ function settingsDlg(){
           localStorage.setItem(KEY_OAI,oaiKey.value.trim());
         }catch(_){}
         save();resolveAI();hideModal();renderAll();
-        toast('Saved · using '+AI.kind);
+        toast('AI settings saved');
       }},'Save settings')
     )
   ));
@@ -1203,11 +1748,8 @@ function backupDlg(){
   );
   fileInp.onchange=async e=>{
     const f=e.target.files&&e.target.files[0];if(!f)return;
-    try{
-      const parsed=JSON.parse(await f.text());
-      importParsedData(parsed,importMode);
-      hideModal();
-    }catch(err){toast('Invalid JSON file: '+(err.message||err))}
+    try{const parsed=JSON.parse(await f.text());importParsedData(parsed,importMode);hideModal()}
+    catch(err){toast('Invalid JSON file: '+(err.message||err))}
     e.target.value='';
   };
 
@@ -1229,10 +1771,7 @@ function backupDlg(){
     h('div',{class:'card-box'},
       h('div',{class:'sec-lbl',style:'margin-bottom:4px'},'Import'),
       h('label',null,'Import mode'),modeSel,
-      h('div',{style:'margin-top:10px'},
-        fileInp,
-        h('button',{class:'btn',onclick:()=>fileInp.click()},'Choose .json file to import')
-      )
+      h('div',{style:'margin-top:10px'},fileInp,h('button',{class:'btn',onclick:()=>fileInp.click()},'Choose .json file to import'))
     ),
     h('div',{class:'row'},h('button',{class:'btn',onclick:hideModal},'Close'))
   ));
@@ -1240,24 +1779,18 @@ function backupDlg(){
 
 function importParsedData(parsed,mode){
   let incomingChats={};
-  if(parsed&&parsed.chats&&typeof parsed.chats==='object'){
-    incomingChats=parsed.chats;
-  }else if(parsed&&parsed.main&&parsed.main.msgs){
-    const cid=uid('c');
-    incomingChats[cid]={id:cid,title:parsed.main.title||'Imported Chat',updatedAt:Date.now(),threads:parsed};
-  }else if(parsed&&parsed.threads&&parsed.threads.main){
-    const cid=uid('c');
-    incomingChats[cid]={id:cid,title:parsed.threads.main.title||'Imported Chat',updatedAt:Date.now(),threads:parsed.threads};
-  }else{
-    throw new Error('Unrecognized Branchwork JSON format');
-  }
+  if(parsed&&parsed.chats&&typeof parsed.chats==='object')incomingChats=parsed.chats;
+  else if(parsed&&parsed.main&&parsed.main.msgs){const cid=uid('c');incomingChats[cid]={id:cid,title:parsed.main.title||'Imported Chat',updatedAt:Date.now(),aiPref:null,threads:parsed}}
+  else if(parsed&&parsed.threads&&parsed.threads.main){const cid=uid('c');incomingChats[cid]={id:cid,title:parsed.threads.main.title||'Imported Chat',updatedAt:Date.now(),aiPref:null,threads:parsed.threads}}
+  else throw new Error('Unrecognized Branchwork JSON format');
+
   const entries=Object.values(incomingChats).filter(c=>c&&c.threads&&c.threads.main);
   if(!entries.length)throw new Error('No valid chats found in file');
   if(mode==='replace')S.chats={};
   let lastId=null;
   for(const c of entries){
     const nid=S.chats[c.id]?uid('c'):c.id;
-    S.chats[nid]=Object.assign({},c,{id:nid,updatedAt:c.updatedAt||Date.now()});
+    S.chats[nid]=Object.assign({aiPref:null},c,{id:nid,updatedAt:c.updatedAt||Date.now()});
     lastId=nid;
   }
   if(lastId){S.activeChatId=lastId;S.ui.activeId=null;mapT=null}
@@ -1267,7 +1800,7 @@ function importParsedData(parsed,mode){
 
 function feasDlg(){
   const rows=[
-    ['Standalone PWA (this app)','Own multi-chat UI calling Gemini & OpenAI-compatible APIs directly with full branching, mind map, and local storage.','Best core workspace on desktop & mobile. Does not sync into gemini.google.com history.'],
+    ['Standalone PWA (this app)','Own multi-chat UI calling Gemini & OpenAI-compatible APIs directly with full branching, mind map, and per-branch model/thinking controls.','Best core workspace on desktop & mobile. Does not sync into gemini.google.com history.'],
     ['Browser Extension (Side Panel)','Runs alongside gemini.google.com, ChatGPT, or Claude. Captures highlighted phrases into a Branchwork side panel and pastes summaries back into the host input box.','Best way to overlay branching directly onto consumer Gemini web chats.'],
     ['Hybrid (PWA + thin Extension)','Use the extension as a bridge on desktop browsers while keeping the same Branchwork UI and JSON/cloud storage across mobile & PC.','Recommended next step for cross-platform Gemini workflow.']
   ];
@@ -1291,13 +1824,8 @@ function renderTop(){
   $('#vChat').classList.toggle('on',S.ui.view==='chat');
   $('#vMap').classList.toggle('on',S.ui.view==='map');
   const sb=$('#sidebar');
-  if(isPhone()){
-    sb.classList.toggle('open',!!S.ui.sbOpen);sb.classList.remove('collapsed');
-    $('#scrim').classList.toggle('on',!!S.ui.sbOpen);
-  }else{
-    sb.classList.remove('open');sb.classList.toggle('collapsed',!S.ui.sb);
-    $('#scrim').classList.remove('on');
-  }
+  if(isPhone()){sb.classList.toggle('open',!!S.ui.sbOpen);sb.classList.remove('collapsed');$('#scrim').classList.toggle('on',!!S.ui.sbOpen)}
+  else{sb.classList.remove('open');sb.classList.toggle('collapsed',!S.ui.sb);$('#scrim').classList.remove('on')}
   $('#showArch').checked=!!S.ui.showArch;
   updateAIBadge();
 }
@@ -1325,10 +1853,7 @@ function renderSidebar(){
     const bCount=Math.max(0,Object.keys(c.threads).length-1);
     if(renamingChatId===c.id){
       const inp=h('input',{class:'inline-ren',type:'text',value:c.title});
-      inp.addEventListener('keydown',e=>{
-        if(e.key==='Enter'){e.preventDefault();renameChat(c.id,inp.value)}
-        if(e.key==='Escape'){renamingChatId=null;renderSidebar()}
-      });
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();renameChat(c.id,inp.value)}if(e.key==='Escape'){renamingChatId=null;renderSidebar()}});
       inp.addEventListener('blur',()=>renameChat(c.id,inp.value));
       setTimeout(()=>{inp.focus();inp.select()},0);
       return h('div',{class:'c-row active'},inp);
@@ -1415,20 +1940,25 @@ function renderMsg(t,m){
   }
 
   const who=m.role==='finding'?'Transferred finding':(AI.kind==='gemini'?'Gemini':AI.kind==='openai'?'Assistant':'Demo AI');
-  wrap.append(h('div',{class:'msg-head'},h('span',{class:'who'},who)));
+  wrap.append(h('div',{class:'msg-head'},
+    h('span',{class:'who'},who),
+    m.model?h('span',{class:'model-pill'},m.model):null
+  ));
 
   if(m.pending){
-    const txtEl=h('div',{class:'txt'+(m.text?'':' typing'),'data-tid':t.id,'data-mid':m.id},m.text||h('span',{class:'typing'},h('i',{class:'pulse'}),'Thinking…'));
+    const txtEl=h('div',{class:'txt'+(m.text?'':' typing'),'data-tid':t.id,'data-mid':m.id},m.text||h('span',{class:'typing'},h('i',{class:'pulse'}),m.statusText||'Thinking…'));
     wrap.append(h('div',{class:'bub'},txtEl));
     return wrap;
   }
 
   const {el,extra}=msgBody(t,m);
   if(m.error){
+    const showQuickLite=AI.kind==='gemini'&&RETRYABLE_STATUS.has(m.errStatus);
     const bub=h('div',{class:'bub'},
       h('div',{class:'err-box'},el),
       h('div',{class:'err-acts'},
         h('button',{class:'btn sm primary',disabled:!!busy[t.id],onclick:()=>regenerate(t.id,m.id)},svgIco(ICONS.retry),'Retry'),
+        showQuickLite?h('button',{class:'btn sm',disabled:!!busy[t.id],onclick:()=>regenerate(t.id,m.id,FALLBACK_GEM_MODEL)},svgIco(ICONS.bolt),'Try Flash-Lite'):null,
         h('button',{class:'btn sm',onclick:settingsDlg},svgIco(ICONS.gear),'Open AI settings'),
         h('button',{class:'btn sm ghost danger',disabled:!!busy[t.id],onclick:()=>deleteMessage(t.id,m.id)},svgIco(ICONS.trash),'Delete')
       )
@@ -1483,11 +2013,8 @@ function fillThread(box,scroller,t,st0){
   const key=C().id+':'+t.id+':'+scroller.id;
   const st=st0!==undefined?st0:scroller.scrollTop;
   const prev=lastCount[key];
-  if(!t.msgs.length&&t.id==='main'){
-    box.replaceChildren(renderEmptyMain());
-  }else{
-    box.replaceChildren(...t.msgs.map(m=>renderMsg(t,m)));
-  }
+  if(!t.msgs.length&&t.id==='main')box.replaceChildren(renderEmptyMain());
+  else box.replaceChildren(...t.msgs.map(m=>renderMsg(t,m)));
   if(prev===undefined||t.msgs.length!==prev)scroller.scrollTop=scroller.scrollHeight;
   else scroller.scrollTop=st;
   lastCount[key]=t.msgs.length;
@@ -1498,13 +2025,16 @@ function renderMain(){
   $('#chatView').style.display=chat?'flex':'none';
   $('#mapView').classList.toggle('hidden',chat);
   if(chat)fillThread($('#mainMsgs'),$('#mainThread'),T('main'));
+  updateModelTriggerBtn($('#mainModelBtn'),'main');
   const sb=$('#mainSend');
   if(busy.main){
-    sb.className='btn warn';
+    sb.className='btn warn sm';
+    sb.style.cssText='padding:6px 13px;border-radius:999px';
     sb.replaceChildren(svgIco(ICONS.stop),'Stop');
     sb.onclick=()=>stopGeneration('main');
   }else{
-    sb.className='btn primary';
+    sb.className='btn primary sm';
+    sb.style.cssText='padding:6px 13px;border-radius:999px';
     sb.textContent='Send';
     sb.onclick=sendMain;
   }
@@ -1592,11 +2122,25 @@ function renderPanel(){
   const attPrev=h('div',{class:'att-preview'});
   (pendingAtt[dKey]||[]).forEach((a,i)=>attPrev.append(h('span',{class:'chip'},a.mime.startsWith('image/')?'IMG ':'PDF ',clip(a.name,18),h('button',{class:'btn sm ghost',style:'padding:0 4px',onclick:()=>{pendingAtt[dKey].splice(i,1);renderPanel()}},'✕'))));
 
-  const sendBtn=busy[id]
-    ?h('button',{class:'btn warn',onclick:()=>stopGeneration(id)},svgIco(ICONS.stop),'Stop')
-    :h('button',{class:'btn primary',onclick:go},'Send');
+  const pModelBtn=h('button',{class:'model-trigger',type:'button','aria-haspopup':'menu',title:'Choose model and thinking level for this branch'});
+  updateModelTriggerBtn(pModelBtn,id);
 
-  const comp=h('div',{class:'composer'},attPrev,h('div',{class:'comp-in'},attBtn,fileInp,ta,sendBtn),h('div',{class:'hint'},h('span',null,'Highlight text here to open a nested sub-branch.')));
+  const sendBtn=busy[id]
+    ?h('button',{class:'btn warn sm',style:'padding:6px 13px;border-radius:999px',onclick:()=>stopGeneration(id)},svgIco(ICONS.stop),'Stop')
+    :h('button',{class:'btn primary sm',style:'padding:6px 13px;border-radius:999px',onclick:go},'Send');
+
+  const comp=h('div',{class:'composer'},
+    attPrev,
+    h('div',{class:'comp-box'},
+      ta,
+      h('div',{class:'comp-bar'},
+        h('div',{class:'comp-left'},attBtn,fileInp),
+        h('div',{class:'comp-right'},pModelBtn,sendBtn)
+      )
+    ),
+    h('div',{class:'hint'},h('span',null,'Highlight text here to open a nested sub-branch.'))
+  );
+
   p.replaceChildren(head,...top,scroller,comp);
   fillThread(box,scroller,t,oldTop);
   if(hadFocus)ta.focus();
@@ -1724,9 +2268,9 @@ function init(){
   $('#mainTitle').onclick=()=>{renamingChatId=S.activeChatId;if(isPhone())S.ui.sbOpen=true;else S.ui.sb=true;renderTop();renderSidebar()};
   $('#aiBadge').onclick=settingsDlg;
 
-  $('#vChat').onclick=()=>{S.ui.view='chat';if(S.ui.activeId==='main')S.ui.activeId=null;save();renderAll()};
-  $('#vMap').onclick=()=>{S.ui.view='map';mapT=null;save();renderAll();requestAnimationFrame(()=>drawMap())};
-  const tgl=()=>{if(isPhone())S.ui.sbOpen=!S.ui.sbOpen;else S.ui.sb=!S.ui.sb;save();renderTop()};
+  $('#vChat').onclick=()=>{closeModelMenu();S.ui.view='chat';if(S.ui.activeId==='main')S.ui.activeId=null;save();renderAll()};
+  $('#vMap').onclick=()=>{closeModelMenu();S.ui.view='map';mapT=null;save();renderAll();requestAnimationFrame(()=>drawMap())};
+  const tgl=()=>{closeModelMenu();if(isPhone())S.ui.sbOpen=!S.ui.sbOpen;else S.ui.sb=!S.ui.sb;save();renderTop()};
   $('#sbOpen').onclick=tgl;$('#sbClose').onclick=tgl;$('#scrim').onclick=()=>{S.ui.sbOpen=false;renderTop()};
   $('#btnTheme').onclick=()=>{
     const r=document.documentElement;
@@ -1754,8 +2298,11 @@ function init(){
   $('#selGo').onclick=goSel;
   $('#selQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();goSel()}});
   $('#selpop').addEventListener('mousedown',e=>{if(e.target.id!=='selQ')e.preventDefault()});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideModal();hidePop()}});
-  window.addEventListener('resize',()=>{renderTop();renderPanel()});
+  document.addEventListener('click',e=>{
+    if(menuState&&!e.target.closest('#modelMenu')&&!e.target.closest('.model-trigger'))closeModelMenu();
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideModal();hidePop();closeModelMenu()}});
+  window.addEventListener('resize',()=>{renderTop();renderPanel();if(menuState)positionModelMenu()});
 
   resolveAI();renderAll();
 }
