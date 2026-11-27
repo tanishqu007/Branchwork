@@ -116,6 +116,14 @@ button{cursor:pointer}
 .comp-in:focus-within{border-color:var(--accent)}
 .comp-in textarea{flex:1;border:0;outline:0;resize:none;background:transparent;max-height:140px;min-height:24px;padding:4px 6px}
 .hint{max-width:760px;margin:6px auto 0;font-size:12px;color:var(--ink2)}
+.att-btn{flex:none;font-size:16px;padding:6px 8px}
+.att-preview{max-width:760px;margin:0 auto 6px;display:flex;gap:6px;flex-wrap:wrap}
+.att-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.att-row.compact .att-thumb{max-width:84px;max-height:84px}
+.att-thumb{max-width:140px;max-height:140px;border-radius:9px;object-fit:cover;border:1px solid var(--line);display:block}
+.att-file{display:inline-flex;align-items:center}
+.edit-bub{background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:9px 11px;max-width:100%}
+.edit-bub textarea{width:100%;min-width:220px;background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:inherit;resize:vertical;min-height:40px}
 /* branch panel */
 #panel{width:min(46%,560px);min-width:380px;flex:none;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .p-head{padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
@@ -219,11 +227,14 @@ button{cursor:pointer}
         <div id="chatView" style="display:flex;flex-direction:column;flex:1;min-height:0">
           <div class="thread" id="mainThread"><div class="thread-in" id="mainMsgs"></div></div>
           <div class="composer">
+            <div class="att-preview" id="mainAttPrev"></div>
             <div class="comp-in">
+              <button class="btn ghost sm att-btn" id="mainAttBtn" type="button" title="Attach image or PDF" aria-label="Attach image or PDF">&#128206;</button>
+              <input type="file" id="mainAttInput" accept="image/*,application/pdf" multiple class="hidden">
               <textarea id="mainInput" rows="1" placeholder="Message the main chat"></textarea>
               <button class="btn primary" id="mainSend">Send</button>
             </div>
-            <div class="hint">Select any word or phrase in an AI reply to open a branch. The main chat keeps going.</div>
+            <div class="hint">Select any word or phrase in an AI reply to open a branch, or attach a photo/PDF. The main chat keeps going.</div>
           </div>
         </div>
         <div id="mapView" class="hidden">
@@ -257,7 +268,7 @@ const KEY='branchwork.v1';
 /* ---------- state ---------- */
 let S=null;
 function newThread(o){return Object.assign({id:uid('t'),parentId:null,title:'Untitled',anchor:null,msgs:[],collapsed:false,status:'open',summary:''},o)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{toast('Could not save — storage is full (large attachments add up fast). This change may be lost on reload.')}catch(_){}}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);if(s&&s.threads&&s.threads.main)return s}}catch(e){}return null}
 const T=id=>S.threads[id];
 const kids=id=>Object.values(S.threads).filter(t=>t.parentId===id);
@@ -302,7 +313,7 @@ function ctxText(id){
     const t=p[i],next=p[i+1];let msgs=t.msgs.filter(x=>!x.pending&&!x.error);
     if(next){const idx=msgs.findIndex(x=>x.id===next.anchor.msgId);if(idx>=0)msgs=msgs.slice(0,idx+1)}
     const head=i===0?'MAIN CONVERSATION':'BRANCH "'+t.title+'"'+(t.anchor?' (opened from the selection "'+t.anchor.text+'")':'');
-    parts.push('['+head+']\n'+msgs.map(x=>(x.role==='user'?'User':x.role==='ai'?'Assistant':'Finding from branch')+': '+x.text).join('\n'));
+    parts.push('['+head+']\n'+msgs.map(x=>(x.role==='user'?'User':x.role==='ai'?'Assistant':'Finding from branch')+': '+x.text+(x.atts&&x.atts.length?' [attached: '+x.atts.map(a=>a.name).join(', ')+']':'')).join('\n'));
   }
   return parts.join('\n\n');
 }
@@ -326,10 +337,13 @@ async function callAI(prompt,id,mode){
   if(AI.kind==='claude'&&AI.sample){const r=await AI.sample(prompt,{cache:false,modelTier:'quick'});return(r.text||'').trim()}
   if(AI.kind==='gemini'){
     const key=localStorage.getItem('bw_gem')||'';if(!key)throw new Error('Add a Gemini API key in AI settings.');
+    const atts=(mode!=='summary'&&id)?lastUserAtts(id):[];
+    const parts=[{text:prompt}];
+    for(const a of atts){const comma=a.dataUrl.indexOf(',');parts.push({inlineData:{mimeType:a.mime,data:a.dataUrl.slice(comma+1)}})}
     const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),25000);
     let r;
     try{
-      r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(S.settings.gemModel)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}]}),signal:ctrl.signal});
+      r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(S.settings.gemModel)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts}]}),signal:ctrl.signal});
     }catch(e){
       if(e.name==='AbortError')throw new Error('Gemini did not respond within 25 seconds. This is usually a blocked or slow network connection, not your key. Try switching between Wi-Fi and mobile data, then send again.');
       throw new Error('Could not reach Gemini (network error). Check your internet connection and try again.');
@@ -343,6 +357,25 @@ async function callAI(prompt,id,mode){
   await new Promise(r=>setTimeout(r,550+Math.random()*500));
   return mode==='summary'?demoSummary(id):demoReply(id);
 }
+function lastUserAtts(id){const t=T(id);if(!t)return[];for(let i=t.msgs.length-1;i>=0;i--){const m=t.msgs[i];if(m.role==='user')return m.atts||[]}return[]}
+async function filesToAtts(fileList){
+  const out=[];
+  for(const f of Array.from(fileList||[]).slice(0,3)){
+    if(f.size>4*1024*1024){toast(f.name+' is too large (max 4MB)');continue}
+    if(!/^image\//.test(f.type)&&f.type!=='application/pdf'){toast(f.name+' — only images or PDF are supported');continue}
+    try{const dataUrl=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});out.push({name:f.name,mime:f.type,dataUrl})}catch(e){toast('Could not read '+f.name)}
+  }
+  return out;
+}
+const pendingAtt={};
+function renderAttPrev(key,sel){
+  const atts=pendingAtt[key]||[];const el=$(sel);if(!el)return;
+  el.replaceChildren(...atts.map((a,i)=>h('span',{class:'chip'},a.mime.startsWith('image/')?'🖼️ ':'📄 ',clip(a.name,16),h('button',{class:'btn sm ghost',style:'padding:0 4px',title:'Remove',onclick:()=>{atts.splice(i,1);renderAttPrev(key,sel)}},'✕'))));
+}
+function attChips(atts,compact){
+  return h('div',{class:'att-row'+(compact?' compact':'')},atts.map(a=>a.mime&&a.mime.startsWith('image/')?h('img',{src:a.dataUrl,class:'att-thumb',alt:a.name,title:a.name}):h('span',{class:'chip att-file',title:a.name},'📄 '+clip(a.name,18))));
+}
+async function copyText(s){try{await navigator.clipboard.writeText(s);toast('Copied')}catch(e){toast('Could not copy — select and copy manually')}}
 const KB={surge:'Surge is flow reversal in the compressor when airflow is too low for the pressure ratio.',wastegate:'A wastegate bypasses exhaust around the turbine to cap boost.',intercooler:'An intercooler cools compressed air, raising density and lowering knock risk.',knock:'Knock is uncontrolled combustion that raises cylinder pressure and can damage pistons.',lag:'Turbo lag is the delay before exhaust energy spins the turbine up to useful speed.',boost:'Boost is the pressure of intake air above atmospheric.'};
 function demoReply(id){
   const t=T(id),last=[...t.msgs].reverse().find(x=>x.role==='user'),q=last?last.text:'';
@@ -380,13 +413,52 @@ async function createBranch(pid,sel,q){
   S.threads[t.id]=t;T(pid).collapsed=false;openThread(t.id);
   await send(t.id,q||('Explain “'+clip(sel.text.replace(/\s+/g,' '),120)+'” in the context of this conversation.'));
 }
-async function send(id,text){
-  const t=T(id);text=text.trim();if(!text||busy[id])return;
-  t.msgs.push({id:uid('m'),role:'user',text,t:Date.now()});
+async function send(id,text,atts){
+  const t=T(id);text=(text||'').trim();atts=(atts||[]).slice();
+  if((!text&&!atts.length)||busy[id])return;
+  const um={id:uid('m'),role:'user',text:text||'(sent an attachment)',t:Date.now()};if(atts.length)um.atts=atts;
+  t.msgs.push(um);
   const pm={id:uid('m'),role:'ai',text:'',pending:true,t:Date.now()};t.msgs.push(pm);
   busy[id]=true;save();renderAll();
   try{pm.text=await callAI(promptFor(id),id)}catch(e){pm.text='Could not get a reply. '+(e&&e.message?e.message:e);pm.error=true}
   delete pm.pending;delete busy[id];save();renderAll();
+}
+function branchesAnchoredFrom(tid,fromIdx){
+  const t=T(tid);const ids=new Set(t.msgs.slice(fromIdx).map(m=>m.id));
+  return kids(tid).filter(k=>k.anchor&&ids.has(k.anchor.msgId));
+}
+function confirmRegen(n,ok){
+  showModal(h('div',{class:'dlg',role:'dialog','aria-label':'Heads up'},h('h2',null,'Heads up'),
+    h('p',null,n+' branch'+(n>1?'es':'')+' here opened from text further down this chat. They stay in the sidebar and map, but will stop highlighting inline once that text is replaced.'),
+    h('div',{class:'row'},h('button',{class:'btn',onclick:hideModal},'Cancel'),h('button',{class:'btn primary',onclick:()=>{hideModal();ok()}},'Continue'))));
+}
+async function regenerate(tid,aiMsgId){
+  const t=T(tid);const idx=t.msgs.findIndex(m=>m.id===aiMsgId);
+  if(idx<0||t.msgs[idx].role!=='ai'||busy[tid])return;
+  const affected=branchesAnchoredFrom(tid,idx);
+  const go=async()=>{
+    t.msgs=t.msgs.slice(0,idx);
+    const pm={id:uid('m'),role:'ai',text:'',pending:true,t:Date.now()};t.msgs.push(pm);
+    busy[tid]=true;save();renderAll();
+    try{pm.text=await callAI(promptFor(tid),tid)}catch(e){pm.text='Could not get a reply. '+(e&&e.message?e.message:e);pm.error=true}
+    delete pm.pending;delete busy[tid];save();renderAll();
+  };
+  if(affected.length)confirmRegen(affected.length,go);else await go();
+}
+function editMessage(tid,userMsgId,newText,newAtts){
+  const t=T(tid);const idx=t.msgs.findIndex(m=>m.id===userMsgId);
+  if(idx<0||busy[tid])return;
+  const affected=branchesAnchoredFrom(tid,idx+1);
+  const go=()=>{editing=null;t.msgs=t.msgs.slice(0,idx);send(tid,newText,newAtts)};
+  if(affected.length)confirmRegen(affected.length,go);else go();
+}
+let editing=null;
+function startEdit(tid,mid){editing={tid,mid};renderAll();setTimeout(()=>{const ta=document.querySelector('.edit-ta');if(ta){ta.focus();ta.selectionStart=ta.selectionEnd=ta.value.length}},0)}
+function cancelEdit(){editing=null;renderAll()}
+function saveEdit(tid,mid){
+  const ta=document.querySelector('.edit-ta');if(!ta)return;
+  const val=ta.value;const m=T(tid).msgs.find(x=>x.id===mid);
+  editMessage(tid,mid,val,m&&m.atts);
 }
 async function summarise(id){
   const t=T(id);if(busy['s'+id])return;busy['s'+id]=true;renderAll();
@@ -485,7 +557,20 @@ function msgBody(t,m){
 }
 function renderMsg(t,m){
   const wrap=h('div',{class:'msg '+m.role});
-  if(m.role==='user'){wrap.append(h('div',{class:'who'},'You'),h('div',{class:'bub'},msgBody(t,m).el));return wrap}
+  if(m.role==='user'){
+    if(editing&&editing.tid===t.id&&editing.mid===m.id){
+      const ta=h('textarea',{class:'edit-ta',rows:'2'});ta.value=m.text;
+      ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();saveEdit(t.id,m.id)}if(e.key==='Escape')cancelEdit()});
+      const editBub=h('div',{class:'bub edit-bub'},ta,m.atts&&m.atts.length?attChips(m.atts,true):null,
+        h('div',{style:'display:flex;justify-content:flex-end;gap:6px;margin-top:6px'},h('button',{class:'btn sm',onclick:cancelEdit},'Cancel'),h('button',{class:'btn sm primary',onclick:()=>saveEdit(t.id,m.id)},'Save & resend')));
+      wrap.append(h('div',{class:'who'},'You'),editBub);
+      return wrap;
+    }
+    const bub=h('div',{class:'bub'},msgBody(t,m).el);
+    if(m.atts&&m.atts.length)bub.append(attChips(m.atts,true));
+    wrap.append(h('div',{class:'who'},'You'),bub,h('div',{class:'msg-actions'},h('button',{class:'btn sm ghost',onclick:()=>startEdit(t.id,m.id)},'Edit')));
+    return wrap;
+  }
   const who=m.role==='finding'?'Finding from branch':(AI.kind==='gemini'?'Gemini':AI.kind==='claude'?'Claude':'Assistant');
   wrap.append(h('div',{class:'who'},who));
   if(m.pending){wrap.append(h('div',{class:'bub'},h('div',{class:'txt typing'},'Thinking…')));return wrap}
@@ -495,7 +580,12 @@ function renderMsg(t,m){
   wrap.append(bub);
   if(extra.length)wrap.append(h('div',{class:'msg-actions',style:'opacity:1;flex-wrap:wrap'},extra.map(b=>h('button',{class:'chip',onclick:()=>openThread(b.id)},h('i',{class:'t-dot',style:'background:'+dcol(b.id)}),clip(b.title,26)))));
   if(!m.error){
-    const acts=h('div',{class:'msg-actions'},h('button',{class:'btn sm ghost',onclick:()=>createBranch(t.id,{msgId:m.id,start:0,end:m.text.length,text:clip(m.text.replace(/\s+/g,' '),90),whole:true},'')},'Branch from this message'));
+    const acts=h('div',{class:'msg-actions'});
+    if(m.role==='ai'){
+      acts.append(h('button',{class:'btn sm ghost',title:'Ask again',onclick:()=>regenerate(t.id,m.id)},'↻ Regenerate'));
+      acts.append(h('button',{class:'btn sm ghost',title:'Copy text',onclick:()=>copyText(m.text)},'Copy'));
+    }
+    acts.append(h('button',{class:'btn sm ghost',onclick:()=>createBranch(t.id,{msgId:m.id,start:0,end:m.text.length,text:clip(m.text.replace(/\s+/g,' '),90),whole:true},'')},'Branch from this message'));
     if(t.parentId&&m.role==='ai')acts.append(h('button',{class:'btn sm ghost',onclick:()=>sendToParent(t.id,m.text)},'Pin to parent'));
     wrap.append(acts);
   }
@@ -542,9 +632,13 @@ function renderPanel(){
   if(t.summary)top.push(h('div',{class:'summary'},h('h4',null,'Summary',h('button',{class:'btn sm ghost',onclick:()=>{t.summary='';save();renderAll()}},'Clear')),h('div',{class:'txt'},t.summary)));
   const ta=h('textarea',{rows:'1',placeholder:t.parentId?'Continue this branch':'Message',id:'pInput','aria-label':'Message'});
   ta.value=drafts[id]||'';
-  const go=()=>{const v=ta.value;ta.value='';drafts[id]='';send(id,v)};
+  const go=()=>{const v=ta.value;const atts=pendingAtt[id]||[];ta.value='';drafts[id]='';pendingAtt[id]=[];send(id,v,atts)};
   ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}});
-  const comp=h('div',{class:'composer'},h('div',{class:'comp-in'},ta,h('button',{class:'btn primary',disabled:!!busy[id],onclick:go},'Send')),h('div',{class:'hint'},'Select text here to open a nested sub-branch.'));
+  const fileInp=h('input',{type:'file',accept:'image/*,application/pdf',multiple:true,class:'hidden',onchange:async e=>{const add=await filesToAtts(e.target.files);pendingAtt[id]=(pendingAtt[id]||[]).concat(add);e.target.value='';renderPanel()}});
+  const attBtn=h('button',{class:'btn ghost sm att-btn',type:'button',title:'Attach image or PDF','aria-label':'Attach image or PDF',onclick:()=>fileInp.click()},'\u{1F4CE}');
+  const attPrev=h('div',{class:'att-preview'});
+  (pendingAtt[id]||[]).forEach((a,i)=>attPrev.append(h('span',{class:'chip'},a.mime.startsWith('image/')?'🖼️ ':'📄 ',clip(a.name,16),h('button',{class:'btn sm ghost',style:'padding:0 4px',title:'Remove',onclick:()=>{pendingAtt[id].splice(i,1);renderPanel()}},'✕'))));
+  const comp=h('div',{class:'composer'},attPrev,h('div',{class:'comp-in'},attBtn,fileInp,ta,h('button',{class:'btn primary',disabled:!!busy[id],onclick:go},'Send')),h('div',{class:'hint'},'Select text here to open a nested sub-branch, or attach a photo/PDF.'));
   p.replaceChildren(head,...top,scroller,comp);
   fillThread(box,scroller,t,oldTop);
   if(hadFocus)ta.focus();
@@ -669,8 +763,10 @@ function init(){
   const tgl=()=>{if(isPhone())S.ui.sbOpen=!S.ui.sbOpen;else S.ui.sb=!S.ui.sb;save();renderTop()};
   $('#sbOpen').onclick=tgl;$('#sbClose').onclick=tgl;$('#scrim').onclick=()=>{S.ui.sbOpen=false;renderTop()};
   $('#btnTheme').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark'};
-  const ms=()=>{const i=$('#mainInput');const v=i.value;i.value='';send('main',v)};
+  const ms=()=>{const i=$('#mainInput');const v=i.value;const atts=pendingAtt.main||[];i.value='';pendingAtt.main=[];renderAttPrev('main','#mainAttPrev');send('main',v,atts)};
   $('#mainSend').onclick=ms;$('#mainInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ms()}});
+  $('#mainAttBtn').onclick=()=>$('#mainAttInput').click();
+  $('#mainAttInput').addEventListener('change',async e=>{const add=await filesToAtts(e.target.files);pendingAtt.main=(pendingAtt.main||[]).concat(add);e.target.value='';renderAttPrev('main','#mainAttPrev')});
   $('#expAll').onclick=()=>setAllCollapsed(false);$('#colAll').onclick=()=>setAllCollapsed(true);
   $('#showArch').onchange=e=>{S.ui.showArch=e.target.checked;save();renderAll()};
   $('#btnSettings').onclick=settingsDlg;$('#btnFeas').onclick=feasDlg;
