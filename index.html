@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branchwork</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1f5fd1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: sidebar outline | main chat or map | branch panel (overlay on phones) */
+:root{
+  --bg:#f2f4f7; --surface:#ffffff; --surface2:#eaedf2; --ink:#161b24; --ink2:#566073; --line:#d9dee7;
+  --accent:#1f5fd1; --accent-ink:#ffffff; --accent-soft:#e3ecfb;
+  --mark:#fde9b0; --mark-line:#d99a00; --good:#177a4b; --warn:#b4540a;
+  --d0:#1f5fd1; --d1:#0f8a8a; --d2:#b4540a; --d3:#8a4fb3; --d4:#4a7d1c;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --shadow:0 8px 28px rgba(20,28,45,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f131a; --surface:#171c26; --surface2:#202734; --ink:#e8ecf3; --ink2:#9aa5b8; --line:#2b3444;
+    --accent:#6ea0ff; --accent-ink:#0b1220; --accent-soft:#1c2a45;
+    --mark:#4a3a0c; --mark-line:#e0a81c; --good:#4cc48a; --warn:#f0954a;
+    --d0:#6ea0ff; --d1:#3fc7c7; --d2:#f0954a; --d3:#c496ea; --d4:#8fd05a;
+    --shadow:0 8px 28px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f131a; --surface:#171c26; --surface2:#202734; --ink:#e8ecf3; --ink2:#9aa5b8; --line:#2b3444;
+  --accent:#6ea0ff; --accent-ink:#0b1220; --accent-soft:#1c2a45;
+  --mark:#4a3a0c; --mark-line:#e0a81c; --good:#4cc48a; --warn:#f0954a;
+  --d0:#6ea0ff; --d1:#3fc7c7; --d2:#f0954a; --d3:#c496ea; --d4:#8fd05a;
+  --shadow:0 8px 28px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+#app{display:flex;height:100%}
+/* buttons */
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 11px;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--surface2)}
+.btn.danger{color:var(--warn)}
+.btn.sm{padding:3px 8px;font-size:12px;border-radius:6px}
+.btn[disabled]{opacity:.5;cursor:default}
+.ico{width:16px;height:16px;flex:none}
+/* sidebar */
+#sidebar{width:292px;flex:none;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;transition:margin .2s}
+#sidebar.collapsed{margin-left:-292px}
+.sb-head{padding:14px 14px 10px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.brand{font-weight:600;letter-spacing:-.01em;font-size:16px;display:flex;gap:8px;align-items:center}
+.brand i{width:18px;height:18px;display:inline-block}
+.sb-tools{padding:0 14px 10px;display:flex;gap:6px;flex-wrap:wrap}
+#tree{flex:1;overflow:auto;padding:4px 8px 16px}
+.t-row{display:flex;align-items:center;gap:4px;border-radius:7px;padding:3px 6px 3px 0;cursor:pointer;min-height:32px}
+.t-row:hover{background:var(--surface2)}
+.t-row.active{background:var(--accent-soft)}
+.t-tw{width:20px;height:20px;border:0;background:none;border-radius:4px;color:var(--ink2);display:grid;place-items:center;flex:none;padding:0}
+.t-tw:hover{background:var(--line)}
+.t-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.t-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.t-row.min .t-title{color:var(--ink2);font-style:italic}
+.t-meta{font:11px var(--mono);color:var(--ink2)}
+.t-kids{margin-left:11px;border-left:1px solid var(--line);padding-left:3px}
+.sb-foot{border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:6px;flex-wrap:wrap}
+/* stage */
+#stage{flex:1;min-width:0;display:flex;flex-direction:column}
+#topbar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+#topbar h1{font-size:15px;font-weight:600;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:6px 12px;font-size:13px}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+#dock{display:flex;gap:6px;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--bg);overflow-x:auto;align-items:center;min-height:0}
+#dock .lbl{font:11px var(--mono);color:var(--ink2);flex:none;text-transform:uppercase;letter-spacing:.06em}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px;font-size:12px;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.chip:hover{border-color:var(--accent)}
+#work{flex:1;min-height:0;display:flex}
+#center{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+/* messages */
+.thread{flex:1;overflow:auto;padding:18px 18px 8px}
+.thread-in{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;flex-direction:column;gap:4px;max-width:100%}
+.msg .who{font:11px var(--mono);color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+.msg.user{align-self:flex-end;max-width:85%}
+.msg.user .bub{background:var(--accent);color:var(--accent-ink);border-radius:14px 14px 4px 14px;padding:9px 13px}
+.msg.ai .bub{background:var(--surface);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 14px}
+.bub .txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user .who{text-align:right}
+.msg-actions{display:flex;gap:4px;opacity:.0;transition:opacity .15s}
+.msg:hover .msg-actions,.msg:focus-within .msg-actions{opacity:1}
+@media (hover:none){.msg-actions{opacity:1}}
+.anc{background:var(--mark);border-bottom:2px solid var(--mark-line);cursor:pointer;border-radius:2px;color:inherit}
+.anc:hover{filter:brightness(.95)}
+.anc sup{font:600 10px var(--mono);color:var(--ink);background:var(--mark-line);border-radius:6px;padding:0 4px;margin-left:2px}
+.msg.finding .bub{background:var(--accent-soft);border:1px solid var(--accent);border-left-width:4px;border-radius:10px;padding:10px 14px}
+.msg.finding .who{color:var(--accent)}
+.finding-link{font-size:12px;margin-top:6px}
+.typing{color:var(--ink2);font-style:italic}
+.err{color:var(--warn)}
+/* composer */
+.composer{padding:10px 18px 16px}
+.comp-in{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px}
+.comp-in:focus-within{border-color:var(--accent)}
+.comp-in textarea{flex:1;border:0;outline:0;resize:none;background:transparent;max-height:140px;min-height:24px;padding:4px 6px}
+.hint{max-width:760px;margin:6px auto 0;font-size:12px;color:var(--ink2)}
+/* branch panel */
+#panel{width:min(46%,560px);min-width:380px;flex:none;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.p-head{padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.crumbs{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center;font-size:12px;color:var(--ink2)}
+.crumbs button{border:0;background:none;padding:1px 4px;border-radius:4px;color:var(--accent);font-size:12px}
+.crumbs button:hover{background:var(--accent-soft)}
+.p-title{display:flex;gap:6px;align-items:center}
+.p-title input{flex:1;min-width:0;font-weight:600;font-size:16px;border:1px solid transparent;background:transparent;border-radius:6px;padding:2px 6px}
+.p-title input:hover,.p-title input:focus{border-color:var(--line);background:var(--surface)}
+.p-acts{display:flex;gap:6px;flex-wrap:wrap}
+.quote{margin:12px 14px 0;border-left:3px solid var(--mark-line);background:var(--mark);padding:8px 12px;border-radius:0 8px 8px 0;font-size:13px}
+.quote small{display:block;font:11px var(--mono);color:var(--ink2);margin-bottom:2px;text-transform:uppercase;letter-spacing:.05em}
+.summary{margin:12px 14px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px 12px;font-size:13px}
+.summary h4{margin:0 0 4px;font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);display:flex;justify-content:space-between;align-items:center}
+.summary .txt{white-space:pre-wrap}
+.empty{color:var(--ink2);text-align:center;padding:40px 20px}
+/* map */
+#mapView{position:absolute;inset:0;background:var(--bg);background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px;overflow:hidden;touch-action:none;cursor:grab}
+#mapView.drag{cursor:grabbing}
+#mapSvg{width:100%;height:100%;display:block}
+.mapctl{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.maplegend{position:absolute;left:12px;bottom:12px;font-size:12px;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;max-width:260px}
+.node rect{fill:var(--surface);stroke-width:1.5}
+.node text{fill:var(--ink);font:500 13px var(--sans);pointer-events:none}
+.node .sub{fill:var(--ink2);font:11px var(--mono)}
+.node.active rect{fill:var(--accent-soft)}
+.node.min rect{stroke-dasharray:4 3}
+.node{cursor:pointer}
+.edge{fill:none;stroke:var(--line);stroke-width:1.6}
+.tog circle{fill:var(--surface);stroke:var(--ink2)}
+.tog text{fill:var(--ink);font:600 12px var(--mono);text-anchor:middle;pointer-events:none}
+/* selection popover */
+#selpop{position:fixed;z-index:60;background:var(--ink);color:var(--bg);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:flex;gap:6px;align-items:center;max-width:min(420px,calc(100vw - 20px))}
+#selpop input{background:transparent;border:0;outline:0;color:var(--bg);min-width:0;flex:1;padding:4px 6px;width:190px}
+#selpop input::placeholder{color:var(--bg);opacity:.6}
+#selpop .btn{border-color:transparent;background:var(--accent);color:var(--accent-ink)}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(10,14,22,.5);z-index:80;display:grid;place-items:center;padding:16px}
+.dlg{background:var(--surface);border:1px solid var(--line);border-radius:14px;max-width:680px;width:100%;max-height:88vh;overflow:auto;padding:20px;box-shadow:var(--shadow)}
+.dlg h2{margin:0 0 10px;font-size:18px}
+.dlg label{display:block;font-size:13px;margin:12px 0 4px;color:var(--ink2)}
+.dlg input[type=text],.dlg input[type=password],.dlg select,.dlg textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.dlg table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}
+.dlg th,.dlg td{border-top:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.dlg th{font:11px var(--mono);text-transform:uppercase;color:var(--ink2);letter-spacing:.05em}
+.dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.tag{font:11px var(--mono);padding:1px 6px;border-radius:5px;background:var(--surface2)}
+.good{color:var(--good)} .warnt{color:var(--warn)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;z-index:90;font-size:13px}
+#scrim{display:none}
+/* phones */
+@media (max-width:820px){
+  #sidebar{position:fixed;z-index:50;inset:0 auto 0 0;width:min(86vw,320px);margin-left:0;transform:translateX(-102%);transition:transform .2s;box-shadow:var(--shadow)}
+  #sidebar.collapsed{margin-left:0}
+  #sidebar.open{transform:none}
+  #scrim.on{display:block;position:fixed;inset:0;background:rgba(10,14,22,.45);z-index:45}
+  #panel{position:fixed;inset:0;z-index:40;width:auto;min-width:0;border-left:0}
+  .thread{padding:12px 12px 6px}.composer{padding:8px 12px 12px}
+  .hide-m{display:none!important}
+  .msg.user{max-width:92%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.anc[data-n]::after{content:attr(data-n);font:600 10px var(--mono);background:var(--mark-line);color:var(--bg);border-radius:6px;padding:0 4px;margin-left:3px;vertical-align:super}
+.dlg textarea[readonly]{font:12px var(--mono)}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar" aria-label="Branch outline">
+    <div class="sb-head">
+      <div class="brand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M6 12h6a4 4 0 0 0 4-0"/></svg>Branchwork</div>
+      <button class="btn ghost sm" id="sbClose" aria-label="Collapse sidebar">&#x2715;</button>
+    </div>
+    <div class="sb-tools">
+      <button class="btn sm" id="expAll">Expand all</button>
+      <button class="btn sm" id="colAll">Collapse all</button>
+      <label class="btn sm" for="showArch" style="cursor:pointer"><input type="checkbox" id="showArch"> Archived</label>
+    </div>
+    <div id="tree" role="tree"></div>
+    <div class="sb-foot">
+      <button class="btn sm" id="btnSettings">AI settings</button>
+      <button class="btn sm" id="btnFeas">Feasibility</button>
+      <button class="btn sm" id="btnExport">Copy JSON</button>
+      <button class="btn sm" id="btnReset">Reset demo</button>
+    </div>
+  </aside>
+  <div id="scrim"></div>
+  <main id="stage">
+    <header id="topbar">
+      <button class="btn ghost" id="sbOpen" aria-label="Toggle sidebar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <h1 id="mainTitle">Main chat</h1>
+      <div class="seg" role="tablist" aria-label="View">
+        <button id="vChat" class="on" role="tab">Chat</button>
+        <button id="vMap" role="tab">Map</button>
+      </div>
+      <button class="btn ghost" id="btnTheme" aria-label="Toggle theme">Theme</button>
+    </header>
+    <div id="dock" class="hidden"></div>
+    <div id="work">
+      <section id="center">
+        <div id="chatView" style="display:flex;flex-direction:column;flex:1;min-height:0">
+          <div class="thread" id="mainThread"><div class="thread-in" id="mainMsgs"></div></div>
+          <div class="composer">
+            <div class="comp-in">
+              <textarea id="mainInput" rows="1" placeholder="Message the main chat"></textarea>
+              <button class="btn primary" id="mainSend">Send</button>
+            </div>
+            <div class="hint">Select any word or phrase in an AI reply to open a branch. The main chat keeps going.</div>
+          </div>
+        </div>
+        <div id="mapView" class="hidden">
+          <svg id="mapSvg" role="img" aria-label="Branch map"><g id="mapG"></g></svg>
+          <div class="maplegend">Drag to pan, scroll or pinch to zoom. Click a node to open it. Use the circle on a node to fold its sub-branches.</div>
+          <div class="mapctl">
+            <button class="btn" id="zIn" aria-label="Zoom in">+</button>
+            <button class="btn" id="zOut" aria-label="Zoom out">&minus;</button>
+            <button class="btn" id="zFit">Fit</button>
+          </div>
+        </div>
+      </section>
+      <aside id="panel" class="hidden" aria-label="Branch discussion"></aside>
+    </div>
+  </main>
+</div>
+<div id="selpop" class="hidden">
+  <input type="text" id="selQ" placeholder="Ask about this (optional)" aria-label="Question for the new branch">
+  <button class="btn" id="selGo">Branch</button>
+</div>
+<div id="modal" class="hidden"></div>
+<div id="toast" class="hidden"></div>
+<script>
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const k in(attrs||{})){const v=attrs[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e}
+let _n=0;const uid=p=>p+Date.now().toString(36)+(_n++).toString(36);
+const clip=(s,n)=>s.length>n?s.slice(0,n-1).trimEnd()+'…':s;
+const KEY='branchwork.v1';
+
+/* ---------- state ---------- */
+let S=null;
+function newThread(o){return Object.assign({id:uid('t'),parentId:null,title:'Untitled',anchor:null,msgs:[],collapsed:false,status:'open',summary:''},o)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);if(s&&s.threads&&s.threads.main)return s}}catch(e){}return null}
+const T=id=>S.threads[id];
+const kids=id=>Object.values(S.threads).filter(t=>t.parentId===id);
+function descendants(id){const out=[];(function w(i){for(const k of kids(i)){out.push(k);w(k.id)}})(id);return out}
+function path(id){const p=[];let t=T(id);while(t){p.unshift(t);t=t.parentId?T(t.parentId):null}return p}
+const depthOf=id=>path(id).length-1;
+const countAll=id=>descendants(id).filter(t=>t.status!=='arch').length;
+
+/* ---------- seed ---------- */
+function seed(){
+  const s={threads:{},ui:{view:'chat',activeId:null,sb:true,showArch:false},settings:{provider:'auto',gemModel:'gemini-2.5-flash'}};
+  S=s;
+  const main=newThread({id:'main',title:'Main chat'});s.threads.main=main;
+  const m=(t,role,text)=>{const x={id:uid('m'),role,text,t:Date.now()};t.msgs.push(x);return x};
+  m(main,'user','Explain how a turbocharger works and why engineers add one to an engine.');
+  const a1=m(main,'ai',"A turbocharger recovers energy that would leave through the exhaust. Hot exhaust gas spins an exhaust turbine, which is joined by a shaft to a compressor wheel on the intake side. The compressor packs more air into each cylinder, so the engine can burn more fuel per cycle and make more power from the same displacement.\n\nThree parts decide how it behaves. The wastegate bypasses exhaust around the turbine to cap boost pressure. The intercooler cools the compressed air so it is denser and less likely to knock. And turbo lag is the delay while the turbine spins up, because exhaust energy has to build before the compressor responds.\n\nIf the throttle closes suddenly while the compressor is still spinning fast, airflow collapses and compressor surge can occur: pressure pulses back through the wheel, which is loud and hard on the bearings.");
+  m(main,'user','What limits how much boost I can run?');
+  const a2=m(main,'ai',"Boost is limited from several sides at once. Knock sets the first ceiling on petrol engines, since higher charge air temperature raises the chance of detonation. Next, the compressor map shows the region where the wheel is efficient: push past its edges and it either surges or chokes. Finally, mechanical limits apply, including peak cylinder pressure, head gasket clamping, and the turbine's speed and temperature limits.\n\nIn practice you pick the turbo so your target airflow sits in the efficient island of its map, then use the wastegate and a good intercooler to hold boost where the engine is safe.");
+  function br(parent,msg,phrase,title,q,status){const i=msg.text.indexOf(phrase);const t=newThread({parentId:parent.id,title,anchor:{msgId:msg.id,start:i,end:i+phrase.length,text:phrase},status:status||'open'});s.threads[t.id]=t;m(t,'user',q);return t}
+  const b1=br(main,a1,'compressor surge','Compressor surge','What exactly is compressor surge, and how do engineers avoid it?');
+  const b1a1=m(b1,'ai',"Surge is an aerodynamic instability. When flow through the compressor drops too far at a given pressure ratio, the blades stall and the pressure downstream briefly exceeds what the wheel can push against. Flow reverses, pressure drops, the wheel recovers, and the cycle repeats several times a second.\n\nOn the compressor map it appears to the left of the surge line. Engineers keep the operating point away from that line, fit a blow-off or recirculation valve to dump pressure when the throttle closes, or choose a wheel with a wider flow range.");
+  const b1a=br(b1,b1a1,'surge line','Surge line vs choke','How is the surge line different from the choke line on a compressor map?');
+  m(b1a,'ai',"The surge line is the left edge of the map: low flow, high pressure ratio, unstable. The choke line is the right edge: flow is so high that the gas reaches sonic speed at the inducer, so extra speed adds no more flow and efficiency falls sharply. Between them lie the efficiency islands where you want to operate.");
+  m(b1,'user','Summarise when a recirculation valve is better than a blow-off valve.');
+  m(b1,'ai',"A recirculation valve sends the dumped air back into the intake before the compressor. That keeps the mass-flow sensor reading correct and avoids a rich mixture, so it suits cars that meter air upstream of the turbo. A vent-to-atmosphere blow-off valve is simpler and louder, and works on engines that use a speed-density setup. Both stop surge when the throttle closes.");
+  b1.summary="Compressor surge is flow reversal when the compressor operates left of its surge line. Avoid it by keeping the operating point on the map, adding a recirculation or blow-off valve, or picking a wheel with a wider flow range.";
+  const b2=br(main,a1,'wastegate','Wastegate vs blow-off valve','What is the difference between a wastegate and a blow-off valve?');
+  m(b2,'ai',"They protect different sides of the turbo. The wastegate works on the exhaust side: it opens to let gas bypass the turbine, which limits shaft speed and boost. The blow-off valve works on the intake side: it opens when the throttle shuts to release trapped pressure and prevent surge. One controls how much boost you make, the other controls what happens when you lift.");
+  b2.summary="The wastegate caps boost by bypassing exhaust around the turbine. The blow-off valve releases intake pressure on throttle lift to prevent surge. Different sides, different jobs.";
+  main.msgs.push({id:uid('m'),role:'finding',text:b2.summary,fromBranch:b2.id,t:Date.now()});
+  const b3=br(main,a1,'turbo lag','Turbo lag','Which design choices reduce turbo lag?','min');
+  m(b3,'ai',"Smaller, lighter turbine wheels spin up faster. Twin-scroll housings and variable-geometry vanes keep exhaust velocity high at low engine speed, and twin-turbo layouts split the work between a small and large unit. Electric assistance can also spool the compressor before exhaust energy arrives.");
+  const b4=br(main,a2,'compressor map','Reading a compressor map','Walk me through reading a compressor map for sizing.');
+  m(b4,'ai',"The horizontal axis is corrected mass flow and the vertical axis is pressure ratio. Compute your target airflow and pressure ratio, then plot that point. Aim for it to land inside the 70 percent or higher efficiency islands, with margin from the surge line on the left and the choke line on the right.");
+  S=s;save();
+}
+
+/* ---------- context for a branch ---------- */
+function ctxText(id){
+  const p=path(id);const parts=[];
+  for(let i=0;i<p.length;i++){
+    const t=p[i],next=p[i+1];let msgs=t.msgs.filter(x=>!x.pending&&!x.error);
+    if(next){const idx=msgs.findIndex(x=>x.id===next.anchor.msgId);if(idx>=0)msgs=msgs.slice(0,idx+1)}
+    const head=i===0?'MAIN CONVERSATION':'BRANCH "'+t.title+'"'+(t.anchor?' (opened from the selection "'+t.anchor.text+'")':'');
+    parts.push('['+head+']\n'+msgs.map(x=>(x.role==='user'?'User':x.role==='ai'?'Assistant':'Finding from branch')+': '+x.text).join('\n'));
+  }
+  return parts.join('\n\n');
+}
+function promptFor(id){
+  const t=T(id);const branch=!!t.parentId;
+  const sys=branch?'You are answering inside a side branch of a larger conversation. Stay focused on the branch topic and on the text the user selected. Use the parent conversation only as background. Be concise and concrete.':'You are a helpful assistant in an ongoing conversation. Be concise and concrete.';
+  return sys+'\nPlain text only, no markdown headings.\n\n'+ctxText(id)+'\n\nReply to the latest user message in the last section.';
+}
+
+/* ---------- AI engine ---------- */
+const AI={sample:null,kind:'demo'};
+async function initAI(){
+  try{if(window.claude&&claude.use){const s=await claude.use('sample');if(s){AI.sample=s}}}catch(e){}
+  const p=S.settings.provider;
+  const hasGemKey=!!(localStorage.getItem('bw_gem')||'').trim();
+  AI.kind=p==='auto'?(AI.sample?'claude':(hasGemKey?'gemini':'demo')):p;
+  if(AI.kind==='claude'&&!AI.sample)AI.kind='demo';
+  updateAIBadge&&updateAIBadge();
+}
+async function callAI(prompt,id,mode){
+  if(AI.kind==='claude'&&AI.sample){const r=await AI.sample(prompt,{cache:false,modelTier:'quick'});return(r.text||'').trim()}
+  if(AI.kind==='gemini'){
+    const key=localStorage.getItem('bw_gem')||'';if(!key)throw new Error('Add a Gemini API key in AI settings.');
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(S.settings.gemModel)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}]})});
+    if(!r.ok)throw new Error('Gemini returned '+r.status+'. Check the key and model name.');
+    const j=await r.json();return(j.candidates&&j.candidates[0]&&j.candidates[0].content.parts.map(p=>p.text).join('')||'').trim()||'(empty reply)';
+  }
+  await new Promise(r=>setTimeout(r,550+Math.random()*500));
+  return mode==='summary'?demoSummary(id):demoReply(id);
+}
+const KB={surge:'Surge is flow reversal in the compressor when airflow is too low for the pressure ratio.',wastegate:'A wastegate bypasses exhaust around the turbine to cap boost.',intercooler:'An intercooler cools compressed air, raising density and lowering knock risk.',knock:'Knock is uncontrolled combustion that raises cylinder pressure and can damage pistons.',lag:'Turbo lag is the delay before exhaust energy spins the turbine up to useful speed.',boost:'Boost is the pressure of intake air above atmospheric.'};
+function demoReply(id){
+  const t=T(id),last=[...t.msgs].reverse().find(x=>x.role==='user'),q=last?last.text:'';
+  const sel=t.anchor?t.anchor.text:null;const low=(q+' '+(sel||'')).toLowerCase();
+  const hit=Object.keys(KB).filter(k=>low.includes(k)).map(k=>KB[k]);
+  const top=t.parentId?path(id)[0].title:'this conversation';
+  let out='[Demo reply: connect Claude or Gemini in AI settings for real answers]\n\n';
+  if(sel&&t.msgs.filter(x=>x.role==='ai').length===0)out+='About “'+sel+'” in the context of the parent thread: ';
+  out+=hit.length?hit.join(' '):'Here is a focused take on “'+clip(q,90)+'”. Start from the definition, then the main trade-off, then one practical example.';
+  out+='\n\nThis branch has its own history ('+t.msgs.length+' messages so far) and stays linked to “'+(T(t.parentId||id).title)+'”. Use Summarise, then Send to parent, to bring the useful part back.';
+  return out;
+}
+/* ---------- actions ---------- */
+const busy={},drafts={};
+const DEPTH=['--d0','--d1','--d2','--d3','--d4'];
+const dcol=id=>'var('+DEPTH[Math.min(depthOf(id),4)]+')';
+const isPhone=()=>window.innerWidth<=820;
+function toast(msg){const e=$('#toast');e.textContent=msg;e.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hidden'),2400)}
+function openThread(id){
+  const t=T(id);if(!t)return;
+  if(t.status!=='open'){t.status='open'}
+  let p=t.parentId;while(p){T(p).collapsed=false;p=T(p).parentId}
+  if(id==='main'&&S.ui.view==='chat')S.ui.activeId=null;else S.ui.activeId=id;
+  if(isPhone())S.ui.sbOpen=false;
+  save();renderAll();
+}
+function closePanel(){S.ui.activeId=null;save();renderAll()}
+function minimize(id){const t=T(id);t.status='min';if(S.ui.activeId===id)S.ui.activeId=(t.parentId&&t.parentId!=='main')?t.parentId:null;save();renderAll();toast('Minimized. Reopen it from the strip above.')}
+function archive(id,on){const t=T(id);t.status=on?'arch':'open';if(on&&S.ui.activeId===id)S.ui.activeId=null;save();renderAll()}
+function rename(id,v){v=v.trim();if(v){T(id).title=v;save();renderAll()}}
+function toggleCollapse(id){T(id).collapsed=!T(id).collapsed;save();renderAll()}
+function setAllCollapsed(on){Object.values(S.threads).forEach(t=>{if(kids(t.id).length)t.collapsed=on});save();renderAll()}
+async function createBranch(pid,sel,q){
+  const t=newThread({parentId:pid,title:clip(sel.text.replace(/\s+/g,' '),34),anchor:sel});
+  S.threads[t.id]=t;T(pid).collapsed=false;openThread(t.id);
+  await send(t.id,q||('Explain “'+clip(sel.text.replace(/\s+/g,' '),120)+'” in the context of this conversation.'));
+}
+async function send(id,text){
+  const t=T(id);text=text.trim();if(!text||busy[id])return;
+  t.msgs.push({id:uid('m'),role:'user',text,t:Date.now()});
+  const pm={id:uid('m'),role:'ai',text:'',pending:true,t:Date.now()};t.msgs.push(pm);
+  busy[id]=true;save();renderAll();
+  try{pm.text=await callAI(promptFor(id),id)}catch(e){pm.text='Could not get a reply. '+(e&&e.message?e.message:e);pm.error=true}
+  delete pm.pending;delete busy[id];save();renderAll();
+}
+async function summarise(id){
+  const t=T(id);if(busy['s'+id])return;busy['s'+id]=true;renderAll();
+  const own=t.msgs.filter(x=>!x.pending&&!x.error).map(x=>(x.role==='user'?'User: ':'Assistant: ')+x.text).join('\n');
+  const sub=descendants(id).filter(d=>d.summary).map(d=>'Sub-branch "'+d.title+'": '+d.summary).join('\n');
+  const prompt='Summarise this side-branch discussion so the useful findings can be pasted back into the main conversation. Write 3 to 5 short bullet points that each start with "- ", then one line starting "Takeaway:". Plain text only.\n\nBranch "'+t.title+'"'+(t.anchor?' opened from the selection "'+t.anchor.text+'"':'')+':\n'+own+(sub?'\n\n'+sub:'');
+  try{t.summary=await callAI(prompt,id,'summary')}catch(e){toast('Summary failed. '+(e.message||e))}
+  delete busy['s'+id];save();renderAll();
+}
+async function sendToParent(id,text){
+  const t=T(id);if(!t.parentId)return;
+  if(!text){if(!t.summary)await summarise(id);text=t.summary}
+  if(!text)return;
+  const par=T(t.parentId);
+  par.msgs.push({id:uid('m'),role:'finding',text:clip(text,900),fromBranch:id,t:Date.now()});
+  save();renderAll();toast('Sent to “'+par.title+'”');
+  if(par.id==='main'&&S.ui.view==='chat'&&!isPhone())setTimeout(()=>{const e=$('#mainThread');e.scrollTop=e.scrollHeight},30);
+}
+function deleteBranch(id){
+  const t=T(id),ds=descendants(id);
+  confirmDlg('Delete “'+t.title+'”?',ds.length?'This also deletes '+ds.length+' sub-branch'+(ds.length>1?'es':'')+'. Findings already sent to the parent stay in the parent chat.':'Findings already sent to the parent stay in the parent chat.',()=>{
+    const par=t.parentId;[t,...ds].forEach(x=>delete S.threads[x.id]);
+    if(S.ui.activeId&&!S.threads[S.ui.activeId])S.ui.activeId=par==='main'?null:par;
+    save();renderAll();
+  });
+}
+function jumpToSource(id){
+  const t=T(id);if(!t.anchor)return;const par=t.parentId;
+  if(par==='main'){S.ui.view='chat'}else{S.ui.activeId=par}
+  save();renderAll();
+  setTimeout(()=>{const e=document.querySelector('.txt[data-tid="'+par+'"][data-mid="'+t.anchor.msgId+'"]');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});e.closest('.bub').animate([{boxShadow:'0 0 0 3px var(--mark-line)'},{boxShadow:'0 0 0 0 transparent'}],{duration:1600})}},60);
+}
+function demoSummary(id){
+  const t=T(id);const b=[];
+  t.msgs.filter(x=>x.role==='ai'&&!x.error&&!x.pending).forEach(x=>{const s=x.text.replace(/^\[Demo reply[^\]]*\]\s*/,'').split(/(?<=[.!?])\s+/)[0];if(s&&b.length<4)b.push('- '+clip(s,180))});
+  descendants(id).filter(d=>d.summary).slice(0,1).forEach(d=>b.push('- Sub-branch “'+d.title+'”: '+clip(d.summary.split('\n')[0].replace(/^- /,''),140)));
+  return (b.join('\n')||'- Nothing to summarise yet.')+'\nTakeaway: '+clip((b[0]||'').replace(/^- /,''),160);
+}
+/* ---------- dialogs ---------- */
+function showModal(node){const m=$('#modal');m.replaceChildren(node);m.classList.remove('hidden');m.onclick=e=>{if(e.target===m)hideModal()}}
+function hideModal(){$('#modal').classList.add('hidden')}
+function confirmDlg(title,body,ok){
+  showModal(h('div',{class:'dlg',role:'dialog','aria-label':title},h('h2',null,title),h('p',null,body),h('div',{class:'row'},h('button',{class:'btn',onclick:hideModal},'Cancel'),h('button',{class:'btn primary',onclick:()=>{hideModal();ok()}},'Delete'))));
+}
+/* ---------- rendering ---------- */
+const lastCount={};
+function renderAll(){renderSidebar();renderTop();renderDock();renderMain();renderPanel();if(S.ui.view==='map')drawMap()}
+function renderTop(){
+  $('#mainTitle').textContent=T('main').title;
+  $('#vChat').classList.toggle('on',S.ui.view==='chat');$('#vMap').classList.toggle('on',S.ui.view==='map');
+  const sb=$('#sidebar');
+  if(isPhone()){sb.classList.toggle('open',!!S.ui.sbOpen);sb.classList.remove('collapsed');$('#scrim').classList.toggle('on',!!S.ui.sbOpen)}
+  else{sb.classList.remove('open');sb.classList.toggle('collapsed',!S.ui.sb);$('#scrim').classList.remove('on')}
+  $('#showArch').checked=!!S.ui.showArch;
+}
+function renderDock(){
+  const d=$('#dock');const mins=Object.values(S.threads).filter(t=>t.status==='min');
+  d.classList.toggle('hidden',!mins.length);if(!mins.length)return;
+  d.replaceChildren(h('span',{class:'lbl'},'Minimized'),...mins.map(t=>h('button',{class:'chip',onclick:()=>openThread(t.id)},h('i',{class:'t-dot',style:'background:'+dcol(t.id)}),clip(t.title,28),h('span',{class:'t-meta'},'reopen'))));
+}
+function renderSidebar(){
+  const tree=$('#tree');const st=tree.scrollTop;
+  function node(t){
+    const ks=kids(t.id).filter(k=>S.ui.showArch||k.status!=='arch');
+    const act=S.ui.activeId===t.id||(t.id==='main'&&S.ui.view==='chat'&&!S.ui.activeId);
+    const row=h('div',{class:'t-row'+(act?' active':'')+(t.status==='min'?' min':''),role:'treeitem','aria-expanded':ks.length?String(!t.collapsed):null,onclick:()=>openThread(t.id)},
+      ks.length?h('button',{class:'t-tw','aria-label':t.collapsed?'Expand':'Collapse',onclick:e=>{e.stopPropagation();toggleCollapse(t.id)}},t.collapsed?'▸':'▾'):h('span',{class:'t-tw'}),
+      h('i',{class:'t-dot',style:'background:'+dcol(t.id)}),
+      h('span',{class:'t-title',title:t.title},t.title),
+      t.status==='min'?h('span',{class:'tag'},'min'):null,t.status==='arch'?h('span',{class:'tag'},'arch'):null,
+      ks.length?h('span',{class:'t-meta'},String(countAll(t.id))):null);
+    const w=h('div',null,row);
+    if(ks.length&&!t.collapsed)w.append(h('div',{class:'t-kids'},ks.map(node)));
+    return w;
+  }
+  tree.replaceChildren(node(T('main')));tree.scrollTop=st;
+}
+/* message with inline anchors */
+function msgBody(t,m){
+  const list=kids(t.id).filter(b=>b.anchor.msgId===m.id&&(b.status!=='arch'||S.ui.showArch)).sort((a,b)=>a.anchor.start-b.anchor.start);
+  const inline=[],extra=[];let end=0;
+  for(const b of list){
+    if(b.anchor.whole){extra.push(b);continue}
+    const g=inline.find(x=>x.s===b.anchor.start&&x.e===b.anchor.end);if(g){g.bs.push(b);continue}
+    if(b.anchor.start>=end){inline.push({s:b.anchor.start,e:b.anchor.end,bs:[b]});end=b.anchor.end}else extra.push(b);
+  }
+  const el=h('div',{class:'txt','data-tid':t.id,'data-mid':m.id});let pos=0;
+  for(const g of inline){
+    if(g.s>pos)el.append(m.text.slice(pos,g.s));
+    const first=g.bs[0];
+    el.append(h('span',{class:'anc','data-n':g.bs.length>1?String(g.bs.length):null,title:'Open branch: '+g.bs.map(b=>b.title).join(', '),onclick:()=>{if(String(getSelection())==='')openThread(first.id)}},m.text.slice(g.s,g.e)));
+    pos=g.e;
+  }
+  if(pos<m.text.length)el.append(m.text.slice(pos));
+  return {el,extra};
+}
+function renderMsg(t,m){
+  const wrap=h('div',{class:'msg '+m.role});
+  if(m.role==='user'){wrap.append(h('div',{class:'who'},'You'),h('div',{class:'bub'},msgBody(t,m).el));return wrap}
+  const who=m.role==='finding'?'Finding from branch':(AI.kind==='gemini'?'Gemini':AI.kind==='claude'?'Claude':'Assistant');
+  wrap.append(h('div',{class:'who'},who));
+  if(m.pending){wrap.append(h('div',{class:'bub'},h('div',{class:'txt typing'},'Thinking…')));return wrap}
+  const {el,extra}=msgBody(t,m);
+  const bub=h('div',{class:'bub'},m.error?h('div',{class:'err'},el):el);
+  if(m.role==='finding'){const b=T(m.fromBranch);bub.append(b?h('div',{class:'finding-link'},h('button',{class:'btn sm',onclick:()=>openThread(b.id)},'Open “'+clip(b.title,30)+'”')):h('div',{class:'finding-link t-meta'},'Source branch was deleted'))}
+  wrap.append(bub);
+  if(extra.length)wrap.append(h('div',{class:'msg-actions',style:'opacity:1;flex-wrap:wrap'},extra.map(b=>h('button',{class:'chip',onclick:()=>openThread(b.id)},h('i',{class:'t-dot',style:'background:'+dcol(b.id)}),clip(b.title,26)))));
+  if(!m.error){
+    const acts=h('div',{class:'msg-actions'},h('button',{class:'btn sm ghost',onclick:()=>createBranch(t.id,{msgId:m.id,start:0,end:m.text.length,text:clip(m.text.replace(/\s+/g,' '),90),whole:true},'')},'Branch from this message'));
+    if(t.parentId&&m.role==='ai')acts.append(h('button',{class:'btn sm ghost',onclick:()=>sendToParent(t.id,m.text)},'Pin to parent'));
+    wrap.append(acts);
+  }
+  return wrap;
+}
+function fillThread(box,scroller,t,st0){
+  const st=st0!==undefined?st0:scroller.scrollTop,prev=lastCount[t.id+scroller.id];
+  box.replaceChildren(...t.msgs.map(m=>renderMsg(t,m)));
+  if(prev===undefined||t.msgs.length!==prev)scroller.scrollTop=scroller.scrollHeight;else scroller.scrollTop=st;
+  lastCount[t.id+scroller.id]=t.msgs.length;
+}
+function renderMain(){
+  const chat=S.ui.view==='chat';
+  $('#chatView').style.display=chat?'flex':'none';$('#mapView').classList.toggle('hidden',chat);
+  if(chat)fillThread($('#mainMsgs'),$('#mainThread'),T('main'));
+  $('#mainSend').disabled=!!busy.main;
+}
+function renderPanel(){
+  const p=$('#panel');const id=S.ui.activeId;
+  const oldSc=p.querySelector('#pThread');const oldTop=oldSc&&p.dataset.tid===S.ui.activeId?oldSc.scrollTop:undefined;
+  const prevTa=p.querySelector('textarea');
+  if(prevTa&&p.dataset.tid)drafts[p.dataset.tid]=prevTa.value;
+  const hadFocus=prevTa&&document.activeElement===prevTa;
+  if(!id||!T(id)||(id==='main'&&S.ui.view==='chat')){p.classList.add('hidden');p.dataset.tid='';p.replaceChildren();return}
+  const t=T(id);p.classList.remove('hidden');p.dataset.tid=id;
+  const pth=path(id);
+  const crumbs=h('div',{class:'crumbs'},pth.slice(0,-1).flatMap(x=>[h('button',{onclick:()=>openThread(x.id)},x.id==='main'?'Main chat':clip(x.title,22)),'›']),h('span',null,t.id==='main'?'Main chat':'This branch'));
+  const title=h('input',{type:'text',value:t.title,'aria-label':'Branch name',onchange:e=>rename(id,e.target.value)});
+  const acts=h('div',{class:'p-acts'});
+  if(t.parentId){
+    acts.append(h('button',{class:'btn sm',disabled:!!busy['s'+id],onclick:()=>summarise(id)},busy['s'+id]?'Summarising…':(t.summary?'Re-summarise':'Summarise')),
+      h('button',{class:'btn sm primary',onclick:()=>sendToParent(id)},'Send to '+(t.parentId==='main'?'main chat':'parent')),
+      h('button',{class:'btn sm',onclick:()=>minimize(id)},'Minimize'),
+      t.status==='arch'?h('button',{class:'btn sm',onclick:()=>archive(id,false)},'Restore'):h('button',{class:'btn sm',onclick:()=>archive(id,true)},'Archive'),
+      h('button',{class:'btn sm danger',onclick:()=>deleteBranch(id)},'Delete'));
+  }
+  const closeBtn=h('button',{class:'btn ghost sm',onclick:closePanel,'aria-label':'Close panel'},isPhone()?'← Back':'✕');
+  const head=h('div',{class:'p-head'},h('div',{style:'display:flex;justify-content:space-between;gap:8px;align-items:center'},crumbs,closeBtn),h('div',{class:'p-title'},h('i',{class:'t-dot',style:'background:'+dcol(id)}),title),acts);
+  const sk=kids(id).filter(k=>k.status!=='arch'||S.ui.showArch);
+  if(sk.length)head.append(h('div',{class:'p-acts'},h('span',{class:'t-meta',style:'align-self:center'},'Sub-branches'),sk.map(k=>h('button',{class:'chip',onclick:()=>openThread(k.id)},h('i',{class:'t-dot',style:'background:'+dcol(k.id)}),clip(k.title,24)))));
+  const scroller=h('div',{class:'thread',id:'pThread'});const box=h('div',{class:'thread-in'});scroller.append(box);
+  const top=[];
+  if(t.anchor)top.push(h('div',{class:'quote'},h('small',null,t.anchor.whole?'Branched from a message':'Branched from the selection'),'“'+clip(t.anchor.text,220)+'”',h('div',null,h('button',{class:'btn sm ghost',style:'margin-top:4px',onclick:()=>jumpToSource(id)},'Jump to source'))));
+  if(t.summary)top.push(h('div',{class:'summary'},h('h4',null,'Summary',h('button',{class:'btn sm ghost',onclick:()=>{t.summary='';save();renderAll()}},'Clear')),h('div',{class:'txt'},t.summary)));
+  const ta=h('textarea',{rows:'1',placeholder:t.parentId?'Continue this branch':'Message',id:'pInput','aria-label':'Message'});
+  ta.value=drafts[id]||'';
+  const go=()=>{const v=ta.value;ta.value='';drafts[id]='';send(id,v)};
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}});
+  const comp=h('div',{class:'composer'},h('div',{class:'comp-in'},ta,h('button',{class:'btn primary',disabled:!!busy[id],onclick:go},'Send')),h('div',{class:'hint'},'Select text here to open a nested sub-branch.'));
+  p.replaceChildren(head,...top,scroller,comp);
+  fillThread(box,scroller,t,oldTop);
+  if(hadFocus)ta.focus();
+}
+/* ---------- map ---------- */
+let mapT=null;const NW=190,NH=46,GX=250,GY=62,NS='http://www.w3.org/2000/svg';
+const se=(n,a,...k)=>{const e=document.createElementNS(NS,n);for(const x in(a||{}))if(a[x]!=null)e.setAttribute(x,a[x]);for(const c of k.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e};
+function layout(){
+  const nodes=[],edges=[];let row=0;
+  (function w(t,d){
+    const ks=kids(t.id).filter(k=>S.ui.showArch||k.status!=='arch');
+    const showKids=ks.length&&!t.collapsed;let y;
+    if(!showKids){y=row*GY;row++}else{const ys=ks.map(k=>w(k,d+1));y=(ys[0]+ys[ys.length-1])/2;ks.forEach(k=>edges.push([t.id,k.id]))}
+    nodes.push({t,d,y,ks:ks.length});return y;
+  })(T('main'),0);
+  const pos={};nodes.forEach(n=>pos[n.t.id]=n);return {nodes,edges,pos};
+}
+function drawMap(){
+  const g=$('#mapG');const L=layout();g.replaceChildren();
+  L.edges.forEach(([a,b])=>{const A=L.pos[a],B=L.pos[b];const x1=A.d*GX+NW,y1=A.y+NH/2,x2=B.d*GX,y2=B.y+NH/2,mx=(x1+x2)/2;g.append(se('path',{class:'edge',d:`M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`}))});
+  L.nodes.forEach(n=>{
+    const t=n.t,x=n.d*GX,col=dcol(t.id);
+    const grp=se('g',{class:'node'+(S.ui.activeId===t.id?' active':'')+(t.status==='min'?' min':''),transform:`translate(${x},${n.y})`,tabindex:'0',role:'button','aria-label':'Open '+t.title});
+    grp.append(se('rect',{width:NW,height:NH,rx:11,style:'stroke:'+col}),se('rect',{width:5,height:NH-14,x:0,y:7,rx:2,style:'fill:'+col+';stroke:none'}),
+      se('text',{x:16,y:20},clip(t.title,22)),se('text',{x:16,y:36,class:'sub'},t.msgs.filter(m=>m.role!=='finding').length+' msgs'+(t.status==='min'?' · minimized':t.status==='arch'?' · archived':'')));
+    grp.addEventListener('click',()=>{if(!mapDrag.moved)openThread(t.id)});
+    grp.addEventListener('keydown',e=>{if(e.key==='Enter')openThread(t.id)});
+    g.append(grp);
+    if(n.ks){const tg=se('g',{class:'tog',transform:`translate(${x+NW},${n.y+NH/2})`,style:'cursor:pointer'},se('circle',{r:10}),se('text',{y:4},t.collapsed?String(countAll(t.id)):'−'));
+      tg.addEventListener('click',e=>{e.stopPropagation();if(!mapDrag.moved)toggleCollapse(t.id)});g.append(tg)}
+  });
+  if(!mapT)fitMap(L);else applyMap();
+}
+function fitMap(L){
+  L=L||layout();const sv=$('#mapSvg').getBoundingClientRect();if(!sv.width)return;
+  const w=Math.max(...L.nodes.map(n=>n.d))*GX+NW+40,hh=Math.max(...L.nodes.map(n=>n.y))+NH+40;
+  const k=Math.min(1.1,sv.width/w,sv.height/hh);mapT={k,x:20*k+(sv.width-w*k)/2,y:20*k+(sv.height-hh*k)/2};applyMap();
+}
+function applyMap(){$('#mapG').setAttribute('transform',`translate(${mapT.x},${mapT.y}) scale(${mapT.k})`)}
+const mapDrag={moved:false};
+function zoomAt(f,cx,cy){const k=Math.max(.3,Math.min(2.2,mapT.k*f));mapT.x=cx-(cx-mapT.x)*(k/mapT.k);mapT.y=cy-(cy-mapT.y)*(k/mapT.k);mapT.k=k;applyMap()}
+function initMapEvents(){
+  const mv=$('#mapView');const ptrs=new Map();let last=0;
+  mv.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});mapDrag.moved=false;mapDrag.sx=e.clientX;mapDrag.sy=e.clientY;mv.classList.add('drag')});
+  mv.addEventListener('pointermove',e=>{
+    if(!ptrs.has(e.pointerId)||!mapT)return;const p=ptrs.get(e.pointerId);
+    if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d0=Math.hypot(a.x-b.x,a.y-b.y);p.x=e.clientX;p.y=e.clientY;const [c,d]=[...ptrs.values()];const d1=Math.hypot(c.x-d.x,c.y-d.y);if(d0>0){const r=mv.getBoundingClientRect();zoomAt(d1/d0,(c.x+d.x)/2-r.left,(c.y+d.y)/2-r.top)}mapDrag.moved=true;return}
+    const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+    if(Math.abs(e.clientX-mapDrag.sx)+Math.abs(e.clientY-mapDrag.sy)>5)mapDrag.moved=true;
+    if(mapDrag.moved){mapT.x+=dx;mapT.y+=dy;applyMap()}
+  });
+  const up=e=>{ptrs.delete(e.pointerId);if(!ptrs.size){mv.classList.remove('drag');setTimeout(()=>{mapDrag.moved=false},0)}};
+  mv.addEventListener('pointerup',up);mv.addEventListener('pointercancel',up);
+  mv.addEventListener('wheel',e=>{e.preventDefault();const r=mv.getBoundingClientRect();zoomAt(e.deltaY<0?1.12:.89,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+  const c=()=>{const r=mv.getBoundingClientRect();return[r.width/2,r.height/2]};
+  $('#zIn').onclick=()=>zoomAt(1.25,...c());$('#zOut').onclick=()=>zoomAt(.8,...c());$('#zFit').onclick=()=>fitMap();
+}
+/* ---------- selection popover ---------- */
+let pend=null,selT=null;
+function hidePop(){$('#selpop').classList.add('hidden');pend=null}
+function checkSel(){
+  const sel=getSelection();const pop=$('#selpop');
+  if(!sel||sel.isCollapsed||!sel.rangeCount){if(document.activeElement!==$('#selQ'))hidePop();return}
+  const r=sel.getRangeAt(0);
+  const up=n=>{n=n.nodeType===1?n:n.parentElement;return n&&n.closest('.txt[data-mid]')};
+  const a=up(r.startContainer),b=up(r.endContainer);
+  if(!a||a!==b){hidePop();return}
+  const raw=r.toString();const text=raw.trim();if(text.length<2){hidePop();return}
+  const pre=r.cloneRange();pre.selectNodeContents(a);pre.setEnd(r.startContainer,r.startOffset);
+  const start=pre.toString().length+(raw.length-raw.trimStart().length);
+  pend={tid:a.dataset.tid,sel:{msgId:a.dataset.mid,start,end:start+text.length,text}};
+  const rc=r.getBoundingClientRect();pop.classList.remove('hidden');
+  if(isPhone()){pop.style.left='10px';pop.style.right='10px';pop.style.top='auto';pop.style.bottom='14px'}
+  else{const w=pop.offsetWidth;pop.style.right='auto';pop.style.bottom='auto';pop.style.left=Math.max(8,Math.min(window.innerWidth-w-8,rc.left))+'px';pop.style.top=(rc.top>64?rc.top-54:rc.bottom+10)+'px'}
+}
+function goSel(){
+  if(!pend)return;const p=pend;const q=$('#selQ').value.trim();$('#selQ').value='';hidePop();getSelection().removeAllRanges();
+  createBranch(p.tid,p.sel,q);
+}
+/* ---------- settings + feasibility dialogs ---------- */
+function updateAIBadge(){
+  let b=$('#aiBadge');if(!b){b=h('span',{class:'tag hide-m',id:'aiBadge'});$('#mainTitle').after(b)}
+  b.textContent={claude:'AI: Claude (live)',gemini:'AI: Gemini',demo:'AI: demo'}[AI.kind];
+}
+function settingsDlg(){
+  const sel=h('select',{id:'setProv'},[['auto','Auto (Claude in this page, else demo)'],['claude','Claude (live, this page)'],['gemini','Google Gemini (API key)'],['demo','Demo replies (offline)']].map(([v,l])=>h('option',{value:v},l)));sel.value=S.settings.provider;
+  const key=h('input',{type:'password',id:'setKey',placeholder:'Gemini API key (saved in this browser only)',value:localStorage.getItem('bw_gem')||'',autocomplete:'off'});
+  const mod=h('input',{type:'text',id:'setMod',value:S.settings.gemModel});
+  showModal(h('div',{class:'dlg',role:'dialog','aria-label':'AI settings'},h('h2',null,'AI settings'),
+    h('p',null,'Each branch sends its own context (the parent chat up to the branch point, plus the branch messages) to the provider on every turn.'),
+    h('label',{for:'setProv'},'Provider'),sel,h('label',{for:'setKey'},'Gemini API key'),key,h('label',{for:'setMod'},'Gemini model'),mod,
+    h('p',{class:'t-meta',style:'margin-top:10px'},'Gemini calls go straight from this browser to generativelanguage.googleapis.com using the key below, saved only in this browser’s local storage. Nothing is sent anywhere else. Do not share this deployed link with the key saved, or paste it into a page you don’t control.'),
+    h('div',{class:'row'},h('button',{class:'btn',onclick:hideModal},'Cancel'),h('button',{class:'btn primary',onclick:async()=>{S.settings.provider=sel.value;S.settings.gemModel=mod.value.trim()||'gemini-2.5-flash';try{localStorage.setItem('bw_gem',key.value.trim())}catch(e){}save();await initAI();hideModal();renderAll();toast('Using '+AI.kind)}},'Save'))));
+}
+function feasDlg(){
+  const rows=[
+    ['Standalone web app','Own chat UI, calls Gemini and other model APIs directly or through a small proxy. Full control of branching, storage and layout.','Best base. No access to chats started on gemini.google.com.'],
+    ['PWA','The same app, installable, offline-capable, works on phones and desktops from one codebase. Share target can receive text from other apps.','Recommended delivery format for mobile.'],
+    ['Browser extension','Content script reads the open Gemini, ChatGPT or Claude page, lets you select text, and shows the branch tree in a side panel.','Adds branching on top of existing sites. Fragile: breaks when the site changes its markup.'],
+    ['Web app plus thin extension','Web app owns data and AI calls. Extension only captures selections and context, then inserts a summary into the host chat box.','Most practical combination.']];
+  showModal(h('div',{class:'dlg',role:'dialog','aria-label':'Feasibility'},h('h2',null,'Feasibility notes'),
+    h('table',null,h('tr',null,h('th',null,'Option'),h('th',null,'What it does'),h('th',null,'Verdict')),rows.map(r=>h('tr',null,h('td',null,h('b',null,r[0])),h('td',null,r[1]),h('td',null,r[2])))),
+    h('h2',{style:'font-size:15px;margin-top:16px'},'Gemini and sync limits'),
+    h('ul',null,
+      h('li',null,'Model APIs are stateless: every call carries the full history. That is why independent branch contexts are easy and cheap to implement. Context caching can reuse the shared parent prefix.'),
+      h('li',null,'As far as I know, the Gemini consumer app has no public API to read, write or sync its chats. Branches made in this workspace live in this workspace and do not appear in Gemini history.'),
+      h('li',null,'An extension can read the rendered page and insert text into the composer, but that depends on page markup and the site’s terms. Treat it as best effort.'),
+      h('li',null,'Keys in browser code can be read by the user. Use bring-your-own-key for personal use, or a backend proxy with auth and rate limits for a product.'),
+      h('li',null,'Storage: IndexedDB for local-first use. Cloud sync (Firestore, Supabase) is an add-on. Import from Google Takeout is possible but one-way.'),
+      h('li',null,'Scale: a tree can hold thousands of nodes. Keep branch context to the path from the root, summarise long branches, and fold collapsed subtrees out of the map.')),
+    h('div',{class:'row'},h('button',{class:'btn primary',onclick:hideModal},'Close'))));
+}
+/* ---------- wiring ---------- */
+function init(){
+  S=load();let fresh=false;if(!S){seed();fresh=true}
+  S.ui.sbOpen=false;
+  if(fresh&&!isPhone()){const b=Object.values(S.threads).find(t=>t.title==='Compressor surge');if(b)S.ui.activeId=b.id}
+  if(isPhone())S.ui.activeId=null;
+  initMapEvents();
+  $('#vChat').onclick=()=>{S.ui.view='chat';if(S.ui.activeId==='main')S.ui.activeId=null;save();renderAll()};
+  $('#vMap').onclick=()=>{S.ui.view='map';mapT=null;save();renderAll();requestAnimationFrame(()=>drawMap())};
+  const tgl=()=>{if(isPhone())S.ui.sbOpen=!S.ui.sbOpen;else S.ui.sb=!S.ui.sb;save();renderTop()};
+  $('#sbOpen').onclick=tgl;$('#sbClose').onclick=tgl;$('#scrim').onclick=()=>{S.ui.sbOpen=false;renderTop()};
+  $('#btnTheme').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark'};
+  const ms=()=>{const i=$('#mainInput');const v=i.value;i.value='';send('main',v)};
+  $('#mainSend').onclick=ms;$('#mainInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ms()}});
+  $('#expAll').onclick=()=>setAllCollapsed(false);$('#colAll').onclick=()=>setAllCollapsed(true);
+  $('#showArch').onchange=e=>{S.ui.showArch=e.target.checked;save();renderAll()};
+  $('#btnSettings').onclick=settingsDlg;$('#btnFeas').onclick=feasDlg;
+  $('#btnReset').onclick=()=>confirmDlg('Reset the demo?','All branches you made will be replaced by the sample conversation.',()=>{seed();const b=Object.values(S.threads).find(t=>t.title==='Compressor surge');if(b&&!isPhone())S.ui.activeId=b.id;mapT=null;initAI().then(renderAll)});
+  $('#btnExport').onclick=async()=>{const j=JSON.stringify(S.threads,null,2);try{await navigator.clipboard.writeText(j);toast('Branch tree copied as JSON')}catch(e){showModal(h('div',{class:'dlg'},h('h2',null,'Branch tree JSON'),h('textarea',{rows:'14',readonly:true},j),h('div',{class:'row'},h('button',{class:'btn primary',onclick:hideModal},'Close'))))}};
+  document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(checkSel,160)});
+  $('#selGo').onclick=goSel;$('#selQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();goSel()}});
+  $('#selpop').addEventListener('mousedown',e=>{if(e.target.id!=='selQ')e.preventDefault()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideModal();hidePop()}});
+  window.addEventListener('resize',()=>{renderTop();renderPanel()});
+  renderAll();initAI().then(()=>{updateAIBadge();renderAll()});
+}
+init();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
